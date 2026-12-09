@@ -4,6 +4,7 @@ import erlebnis from "../assets/photos/workshop-erlebnis.jpg";
 import familien from "../assets/photos/workshop-familien.jpg";
 import werkstatt from "../assets/photos/workshop-werkstatt.jpg";
 import verkostung from "../assets/photos/workshop-verkostung.jpg";
+import FactList from "./FactList.astro";
 import Icon from "./Icon.astro";
 
 const offers = [
@@ -87,7 +88,7 @@ const moreFacts = [
     <!-- Phones: each offer carries its own photo.
          Desktop: one large photo (the "stage") that crossfades to the
          offer you hover, focus or click. -->
-    <div class="layout" data-offers>
+    <div class="layout">
       <div class="stage reveal" aria-hidden="true">
         {
           offers.map((offer, i) => (
@@ -106,7 +107,7 @@ const moreFacts = [
       <ol class="offers">
         {
           offers.map((offer, i) => (
-            <li class:list={["offer", "reveal", { "is-active": i === 0 }]} data-offer={i} tabindex="0">
+            <li class:list={["offer", "reveal", { "is-active": i === 0 }]} data-offer={i}>
               <Image
                 src={offer.photo}
                 alt={offer.alt}
@@ -132,21 +133,7 @@ const moreFacts = [
         <a class="btn btn--dark" href="#kontakt">Workshop anfragen</a>
       </div>
       <div class="info-body">
-        <dl class="fact-list">
-          {
-            facts.map((fact) => (
-              <div class="fact">
-                <span class="fact-icon">
-                  <Icon name={fact.icon} size={20} />
-                </span>
-                <div>
-                  <dt>{fact.label}</dt>
-                  <dd>{fact.text}</dd>
-                </div>
-              </div>
-            ))
-          }
-        </dl>
+        <FactList facts={facts} />
 
         <!-- Native disclosure, no JS. When open, the whole <details>
              becomes a panel that continues the white column over the next
@@ -158,21 +145,7 @@ const moreFacts = [
               <span class="when-open">Weniger</span>
               <Icon name="chevron-down" size={16} />
             </summary>
-            <dl class="fact-list">
-              {
-                moreFacts.map((fact) => (
-                  <div class="fact">
-                    <span class="fact-icon">
-                      <Icon name={fact.icon} size={20} />
-                    </span>
-                    <div>
-                      <dt>{fact.label}</dt>
-                      <dd>{fact.text}</dd>
-                    </div>
-                  </div>
-                ))
-              }
-            </dl>
+            <FactList facts={moreFacts} />
           </details>
         </div>
       </div>
@@ -181,21 +154,27 @@ const moreFacts = [
 </section>
 
 <script>
-  // Desktop: the hovered / focused / clicked offer becomes active and
-  // its photo fades in on the stage. Phones never see the stage.
-  document.querySelectorAll<HTMLElement>("[data-offers]").forEach((root) => {
-    const offers = [...root.querySelectorAll<HTMLElement>("[data-offer]")];
-    const photos = [...root.querySelectorAll<HTMLElement>("[data-stage]")];
-    const activate = (i: number) => {
-      offers.forEach((el, j) => el.classList.toggle("is-active", i === j));
-      photos.forEach((el, j) => el.classList.toggle("is-active", i === j));
-    };
-    offers.forEach((el, i) => {
-      for (const type of ["pointerenter", "focusin", "click"]) {
-        el.addEventListener(type, () => activate(i));
-      }
-    });
+  // Desktop: the hovered / focused / clicked offer becomes active and its
+  // photo fades in on the stage. Phones have no stage, so the offers are
+  // only made focusable on desktop.
+  const offers = [...document.querySelectorAll<HTMLElement>("[data-offer]")];
+  const photos = [...document.querySelectorAll<HTMLElement>("[data-stage]")];
+  const desktop = window.matchMedia("(min-width: 960px)");
+
+  const activate = (i: number) => {
+    offers.forEach((el, j) => el.classList.toggle("is-active", i === j));
+    photos.forEach((el, j) => el.classList.toggle("is-active", i === j));
+  };
+  const syncFocus = () =>
+    offers.forEach((el) => (desktop.matches ? (el.tabIndex = 0) : el.removeAttribute("tabindex")));
+
+  offers.forEach((el, i) => {
+    for (const type of ["pointerenter", "focusin", "click"]) {
+      el.addEventListener(type, () => activate(i));
+    }
   });
+  syncFocus();
+  desktop.addEventListener("change", syncFocus);
 </script>
 
 <style>
@@ -306,11 +285,6 @@ const moreFacts = [
     padding: clamp(1.75rem, 5vw, 2.75rem);
   }
 
-  .fact-list {
-    display: grid;
-    gap: 1.5rem;
-  }
-
   /* "Mehr" / "Weniger": a small, quiet text link at the very end.
      Phones/tablets: opening pushes the page down.
      Desktop: the facts float over the next section (see media query). */
@@ -370,41 +344,6 @@ const moreFacts = [
     from {
       opacity: 0;
       transform: translateY(-8px);
-    }
-  }
-
-  .fact {
-    display: flex;
-    gap: 1rem;
-  }
-
-  .fact-icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 50%;
-    background: var(--sand);
-    color: var(--brown);
-  }
-
-  .fact dt {
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  .fact dd {
-    margin-top: 0.15rem;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    color: var(--muted);
-  }
-
-  @media (min-width: 800px) {
-    .fact-list {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1.75rem 2.5rem;
     }
   }
 

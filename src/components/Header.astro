@@ -68,9 +68,7 @@ import { nav, site } from "../data/site";
   const header = document.querySelector<HTMLElement>("[data-header]")!;
   const menu = document.getElementById("menu")!;
 
-  // Three states: transparent at the very top, translucent while scrolling
-  // over the hero video, solid once the hero has passed under the header.
-  const hero = document.querySelector<HTMLElement>(".hero");
+  const hero = document.querySelector<HTMLElement>(".hero")!;
 
   // Scroll spy: the active section is the last one whose top has passed
   // a line at 40% of the viewport. Its links get aria-current.
@@ -102,20 +100,21 @@ import { nav, site } from "../data/site";
     nav.style.setProperty("--bee-x", `${dir > 0 ? x + w + 3 : x - 21}px`);
     nav.style.setProperty("--dir", String(dir));
     nav.setAttribute("data-marker", "");
-    // A little buzz on each flight: restart the animation every move.
+    // A little drift on each flight: restart the animation every move.
     if (shown && fly && link !== marked) {
-      nav.removeAttribute("data-hop");
+      nav.removeAttribute("data-flying");
       void nav.offsetWidth;
-      nav.setAttribute("data-hop", "");
+      nav.setAttribute("data-flying", "");
     }
     lastX = x;
     marked = link;
   };
 
   const update = () => {
-    const heroBottom = hero ? hero.getBoundingClientRect().bottom : 60;
+    // Transparent at the very top, translucent while scrolling over the
+    // hero video, solid once the hero has passed under the header.
     header.toggleAttribute("data-scrolled", window.scrollY > 10);
-    header.toggleAttribute("data-solid", heroBottom <= header.offsetHeight);
+    header.toggleAttribute("data-solid", hero.getBoundingClientRect().bottom <= header.offsetHeight);
 
     const line = window.innerHeight * 0.4;
     const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 2;
@@ -132,8 +131,14 @@ import { nav, site } from "../data/site";
   };
   update();
   window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", () => moveMarker(marked, false), { passive: true });
-  window.addEventListener("resize", update, { passive: true });
+  window.addEventListener(
+    "resize",
+    () => {
+      moveMarker(marked, false); // re-measure the links, no flight
+      update();
+    },
+    { passive: true },
+  );
 
   // Close the mobile menu after picking a section.
   menu.querySelectorAll("a").forEach((link) =>
@@ -338,7 +343,7 @@ import { nav, site } from "../data/site";
 
     /* In flight: one soft, lazy wave with a slight tilt, like an insect
        drifting over, then it settles on the line. */
-    .nav[data-hop] .bee-body {
+    .nav[data-flying] .bee-body {
       animation: buzz 0.6s ease-in-out;
     }
 
@@ -364,7 +369,7 @@ import { nav, site } from "../data/site";
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .nav[data-hop] .bee-body {
+    .nav[data-flying] .bee-body {
       animation: none;
     }
   }

@@ -1,0 +1,69 @@
+---
+// "Gut zu wissen" facts: icon + label + short text, two columns from 800px.
+import type { ComponentProps } from "astro/types";
+import Icon from "./Icon.astro";
+
+interface Props {
+  facts: readonly { icon: ComponentProps<typeof Icon>["name"]; label: string; text: string }[];
+}
+
+const { facts } = Astro.props;
+---
+
+<dl class="fact-list">
+  {
+    facts.map((fact) => (
+      <div class="fact">
+        <span class="fact-icon">
+          <Icon name={fact.icon} size={20} />
+        </span>
+        <div>
+          <dt>{fact.label}</dt>
+          <dd>{fact.text}</dd>
+        </div>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .fact-list {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .fact {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .fact-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--sand);
+    color: var(--brown);
+  }
+
+  dt {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  dd {
+    margin-top: 0.15rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  @media (min-width: 800px) {
+    .fact-list {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.75rem 2.5rem;
+    }
+  }
+</style>
