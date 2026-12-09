@@ -17,7 +17,7 @@ export const site = {
 };
 
 export const nav = [
-  { href: "#bienenhaus", label: "Bienenhaus" },
+  { href: "#bienenhaus", label: "Über uns" },
   { href: "#bienenluft", label: "Bienenluft" },
   { href: "#workshops", label: "Workshops" },
   { href: "#produkte", label: "Produkte" },
