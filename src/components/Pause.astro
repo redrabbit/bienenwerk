@@ -1,11 +1,13 @@
 ---
-// A full-width "breather" photo between sections, carrying the brand claim.
+// A full-width "breather" photo between sections: the brand claim plus
+// a few words about the valley the bee house sits in.
 import { Image } from "astro:assets";
-import photo from "../assets/photos/pause.jpg";
+import photo from "../assets/photos/natur-wirkt.jpg";
 import { site } from "../data/site";
+
 ---
 
-<section class="pause" aria-label={site.claim}>
+<section class="pause" aria-labelledby="pause-title">
   <Image
     src={photo}
     alt="Sanfte Almwiesen mit Holzhütten vor einer Bergkulisse"
@@ -13,7 +15,15 @@ import { site } from "../data/site";
     widths={[640, 1024, 1600, 2400]}
     sizes="100vw"
   />
-  <p class="claim reveal">{site.claim}.</p>
+
+  <div class="inner container reveal">
+    <span class="eyebrow">Trins · Gschnitztal · Tirol</span>
+    <h2 id="pause-title" class="claim">{site.claim}.</h2>
+    <p class="text">
+      Am Eingang des Gschnitztals, am Fuß von Habicht und Tribulaun –
+      hier sind unsere Bienen zu Hause.
+    </p>
+  </div>
 </section>
 
 <style>
@@ -21,9 +31,9 @@ import { site } from "../data/site";
     position: relative;
     isolation: isolate;
     display: grid;
-    place-items: center;
-    min-height: clamp(22rem, 70svh, 46rem);
+    min-height: clamp(24rem, 70svh, 46rem);
     overflow: hidden;
+    color: #fff;
   }
 
   .bg {
@@ -37,22 +47,40 @@ import { site } from "../data/site";
     object-position: 45% 50%;
   }
 
+  /* Soft vignette so the claim and the line below stay readable. */
   .pause::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: radial-gradient(ellipse at center, rgb(42 27 19 / 0.35), rgb(42 27 19 / 0.1) 70%);
+    background: radial-gradient(ellipse at center, rgb(42 27 19 / 0.5), rgb(42 27 19 / 0.12) 75%);
+  }
+
+  .inner {
+    display: grid;
+    gap: 1rem;
+    place-content: center;
+    justify-items: center;
+    padding-block: 3rem;
+    text-align: center;
+    text-shadow: 0 2px 24px rgb(0 0 0 / 0.35);
+  }
+
+  .eyebrow {
+    color: var(--honey);
   }
 
   .claim {
-    padding-inline: var(--gutter);
     font-family: var(--font-display);
     font-size: clamp(3rem, 13vw, 8rem);
     font-weight: 700;
     line-height: 1;
-    text-align: center;
-    color: #fff;
     text-shadow: 0 4px 40px rgb(0 0 0 / 0.35);
+  }
+
+  .text {
+    max-width: 30rem;
+    font-size: clamp(1rem, 2vw, 1.15rem);
+    color: rgb(255 255 255 / 0.92);
   }
 </style>

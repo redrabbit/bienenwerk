@@ -12,12 +12,8 @@ export const site = {
     handle: "@bienen_werk",
     href: "https://www.instagram.com/bienen_werk/",
   },
-  // TODO: echte Adresse eintragen
-  address: ["Österreich"],
-  hours: [
-    { days: "Mo–Fr", time: "9:00–18:00 Uhr" },
-    { days: "Sa–So", time: "nach Vereinbarung" },
-  ],
+  address: ["Magdalenahof, Parkplatz 7", "6152 Trins, Österreich"],
+  maps: "https://www.google.com/maps/dir/?api=1&destination=47.0623886,11.3857228",
 };
 
 export const nav = [

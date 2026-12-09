@@ -54,17 +54,11 @@ const year = new Date().getFullYear();
       <Image src={logo} alt="bienenwerk – Natur wirkt" width={200} densities={[1, 2]} class="logo" />
 
       <div>
-        <h3><Icon name="clock" size={18} />Öffnungszeiten</h3>
-        <ul class="hours">
-          {
-            site.hours.map((row) => (
-              <li>
-                <span>{row.days}</span>
-                <span>{row.time}</span>
-              </li>
-            ))
-          }
-        </ul>
+        <h3><Icon name="calendar" size={18} />Termine</h3>
+        <p class="note">Besuche nur nach Vereinbarung. Rufen Sie einfach an:</p>
+        <a class="route" href={site.phone.href}>
+          {site.phone.display} <Icon name="arrow-right" size={16} />
+        </a>
       </div>
 
       <div>
@@ -72,6 +66,9 @@ const year = new Date().getFullYear();
         <address>
           {site.address.map((line) => <span>{line}</span>)}
         </address>
+        <a class="route" href={site.maps} target="_blank" rel="noopener">
+          Route planen <Icon name="arrow-right" size={16} />
+        </a>
       </div>
     </div>
 
@@ -169,28 +166,29 @@ const year = new Date().getFullYear();
     color: var(--honey);
   }
 
-  .hours {
-    display: grid;
-    gap: 0.35rem;
-    list-style: none;
+  .note {
+    max-width: 18rem;
     color: rgb(255 255 255 / 0.8);
-  }
-
-  .hours li {
-    display: flex;
-    gap: 1rem;
-  }
-
-  .hours li span:first-child {
-    min-width: 4rem;
-    font-weight: 700;
-    color: #fff;
   }
 
   address {
     display: grid;
     font-style: normal;
     color: rgb(255 255 255 / 0.8);
+  }
+
+  .route {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+    font-weight: 700;
+    color: var(--honey);
+    text-decoration: none;
+  }
+
+  .route:hover {
+    text-decoration: underline;
   }
 
   .bottom {

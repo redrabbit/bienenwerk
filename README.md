@@ -28,7 +28,7 @@ Astro resizes and converts them to WebP at build time, so originals can be large
 | `bienenhaus-2.jpg`, `bienenhaus-3.jpg` | Bienenhaus, small photos |
 | `bienenluft.jpg` | Bienenluft background (keep it calm, text sits on top) |
 | `workshops-1.jpg`, `workshops-2.jpg` | Workshops (portrait crop) |
-| `pause.jpg` | Full-width "Natur wirkt." image |
+| `natur-wirkt.jpg` | Full-width "Natur wirkt." image |
 | `produkt-*.jpg` | Product cards (4:5 crop) |
 
 ## Hero video
