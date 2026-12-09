@@ -1,0 +1,167 @@
+---
+import { Image } from "astro:assets";
+import background from "../assets/photos/bienenluft.jpg";
+import Icon from "./Icon.astro";
+
+const pillars = [
+  {
+    title: "Das Summen",
+    text: "Der gleichmäßige Klang von fünf Bienenvölkern – sanft, ruhig und ganz nah.",
+  },
+  {
+    title: "Der Duft",
+    text: "Die warme Luft aus dem Bienenstock, mit Noten von Honig, Wachs und Propolis.",
+  },
+  {
+    title: "Die Wärme",
+    text: "Die natürliche Wärme der Völker und die feinen Schwingungen im Holz.",
+  },
+];
+---
+
+<section id="bienenluft" class="bienenluft">
+  <Image
+    src={background}
+    alt=""
+    class="bg"
+    widths={[640, 1024, 1600, 1920]}
+    sizes="100vw"
+  />
+  <div class="shade"></div>
+
+  <div class="container inner">
+    <div class="head reveal">
+      <span class="eyebrow eyebrow--light">Bienenluft · Api-Therapie</span>
+      <h2 class="h2">Atmen. Lauschen.<br />Zur Ruhe kommen.</h2>
+      <p class="lead">
+        In unserem Bienenhaus ruhen Sie direkt über den Bienenstöcken – durch
+        Holz von den Bienen getrennt, ganz ohne direkten Kontakt. Was bleibt,
+        ist ihr Klang, ihr Duft und ihre Wärme.
+      </p>
+    </div>
+
+    <ul class="pillars reveal">
+      {
+        pillars.map((pillar) => (
+          <li>
+            <Icon name="hexagon" size={34} class="hex" />
+            <h3>{pillar.title}</h3>
+            <p>{pillar.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="cta reveal">
+      <p>Sitzungen im Bienenhaus nach Vereinbarung.</p>
+      <a class="btn btn--honey" href="#kontakt">Termin anfragen</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bienenluft {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: var(--section);
+    background: var(--espresso);
+    color: #fff;
+  }
+
+  .bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(180deg, rgb(42 27 19 / 0.82), rgb(42 27 19 / 0.55) 45%, rgb(42 27 19 / 0.85));
+  }
+
+  .inner {
+    display: grid;
+    gap: clamp(3rem, 7vw, 5rem);
+  }
+
+  .head {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: center;
+    max-width: 46rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .head .lead {
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .pillars {
+    display: grid;
+    list-style: none;
+  }
+
+  .pillars li {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    padding: 2rem 1rem;
+    text-align: center;
+    border-top: 1px solid rgb(255 255 255 / 0.2);
+  }
+
+  .pillars li:last-child {
+    border-bottom: 1px solid rgb(255 255 255 / 0.2);
+  }
+
+  .pillars :global(.hex) {
+    color: var(--honey);
+    margin-bottom: 0.4rem;
+  }
+
+  .pillars h3 {
+    font-size: 1.6rem;
+  }
+
+  .pillars p {
+    max-width: 22rem;
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  .cta {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    text-align: center;
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  @media (min-width: 860px) {
+    .bienenluft {
+      padding-block: calc(var(--section) * 1.2);
+    }
+
+    .pillars {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .pillars li,
+    .pillars li:last-child {
+      padding: 1rem 2.5rem;
+      border-top: 0;
+      border-bottom: 0;
+    }
+
+    .pillars li + li {
+      border-left: 1px solid rgb(255 255 255 / 0.2);
+    }
+  }
+</style>

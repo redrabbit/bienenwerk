@@ -1,0 +1,197 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/brand/logo-weiss.png";
+import Icon from "./Icon.astro";
+import { nav, site } from "../data/site";
+---
+
+<header class="header" data-header>
+  <div class="container bar">
+    <a href="#top" class="brand" aria-label="bienenwerk – zum Seitenanfang">
+      <Image src={logo} alt="" width={104} densities={[1, 2]} loading="eager" />
+    </a>
+
+    <nav class="nav" aria-label="Hauptnavigation">
+      {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+      <a href="#kontakt" class="btn btn--honey nav-cta">Kontakt</a>
+    </nav>
+
+    <button class="menu-toggle" popovertarget="menu" aria-label="Menü öffnen">
+      <Icon name="menu" size={28} />
+    </button>
+  </div>
+
+  <div id="menu" popover class="menu">
+    <button
+      class="menu-toggle menu-close"
+      popovertarget="menu"
+      popovertargetaction="hide"
+      aria-label="Menü schließen"
+    >
+      <Icon name="x" size={28} />
+    </button>
+    <nav class="menu-nav" aria-label="Menü">
+      {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+    <div class="menu-contact">
+      <a href={site.phone.href}><Icon name="phone" size={20} />{site.phone.display}</a>
+      <a href={`mailto:${site.email}`}><Icon name="mail" size={20} />{site.email}</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-header]")!;
+  const menu = document.getElementById("menu")!;
+
+  const update = () => header.toggleAttribute("data-solid", window.scrollY > 60);
+  update();
+  window.addEventListener("scroll", update, { passive: true });
+
+  // Close the mobile menu after picking a section.
+  menu.querySelectorAll("a").forEach((link) =>
+    link.addEventListener("click", () => menu.hidePopover()),
+  );
+</script>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    color: #fff;
+    transition:
+      background-color 0.35s,
+      box-shadow 0.35s;
+  }
+
+  .header[data-solid] {
+    background: rgb(42 27 19 / 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--header-h);
+  }
+
+  .brand img {
+    width: 104px;
+    height: auto;
+  }
+
+  .nav {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-right: -0.5rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  /* Full-screen mobile menu */
+  .menu {
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: var(--gutter);
+    border: 0;
+    background: var(--espresso);
+    color: #fff;
+  }
+
+  .menu:popover-open {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3rem;
+  }
+
+  .menu-close {
+    position: absolute;
+    top: 0.75rem;
+    right: calc(var(--gutter) - 0.25rem);
+    margin: 0;
+  }
+
+  .menu-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .menu-nav a {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 10vw, 3rem);
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  .menu-nav a:hover {
+    color: var(--honey);
+  }
+
+  .menu-contact {
+    display: grid;
+    gap: 0.9rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgb(255 255 255 / 0.15);
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  .menu-contact a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+
+  @media (min-width: 960px) {
+    .menu-toggle {
+      display: none;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 2.25rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .nav a:not(.btn) {
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .nav a:not(.btn):hover {
+      opacity: 1;
+      color: var(--honey);
+    }
+
+    .nav-cta {
+      min-height: 2.75rem;
+      padding: 0.6rem 1.4rem;
+    }
+
+    .brand img {
+      width: 124px;
+    }
+  }
+</style>

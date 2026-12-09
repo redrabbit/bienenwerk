@@ -1,0 +1,232 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/brand/logo-gelb-claim.png";
+import Icon from "./Icon.astro";
+import { site } from "../data/site";
+
+const channels = [
+  { icon: "phone", label: "Anrufen", value: site.phone.display, href: site.phone.href },
+  { icon: "chat", label: "WhatsApp", value: "Nachricht schreiben", href: site.whatsapp },
+  { icon: "mail", label: "E-Mail", value: site.email, href: `mailto:${site.email}` },
+  { icon: "instagram", label: "Instagram", value: site.instagram.handle, href: site.instagram.href },
+] as const;
+
+const year = new Date().getFullYear();
+---
+
+<footer id="kontakt" class="footer">
+  <div class="container">
+    <div class="intro reveal">
+      <span class="eyebrow eyebrow--light">Kontakt</span>
+      <h2 class="h2">Besuchen Sie uns im Bienenhaus</h2>
+      <p class="lead">
+        Ob Bienenluft, Workshop oder ein Glas Honig: Rufen Sie an oder schreiben
+        Sie uns. Wir freuen uns auf Sie.
+      </p>
+    </div>
+
+    <ul class="channels reveal">
+      {
+        channels.map((channel) => {
+          const external = channel.href.startsWith("http");
+          return (
+            <li>
+              <a
+                href={channel.href}
+                class="channel"
+                {...(external && { target: "_blank", rel: "noopener" })}
+              >
+                <span class="channel-icon">
+                  <Icon name={channel.icon} size={22} />
+                </span>
+                <span>
+                  <small>{channel.label}</small>
+                  {channel.value}
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <div class="meta">
+      <Image src={logo} alt="bienenwerk – Natur wirkt" width={200} densities={[1, 2]} class="logo" />
+
+      <div>
+        <h3><Icon name="clock" size={18} />Öffnungszeiten</h3>
+        <ul class="hours">
+          {
+            site.hours.map((row) => (
+              <li>
+                <span>{row.days}</span>
+                <span>{row.time}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h3><Icon name="pin" size={18} />Adresse</h3>
+        <address>
+          {site.address.map((line) => <span>{line}</span>)}
+        </address>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <p>© {year} {site.name}</p>
+      <a href="#top">Nach oben</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-top: var(--section);
+    background: var(--espresso);
+    color: #fff;
+  }
+
+  .intro {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 44rem;
+  }
+
+  .intro .lead {
+    color: rgb(255 255 255 / 0.78);
+  }
+
+  .channels {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: clamp(2.5rem, 6vw, 3.5rem);
+    list-style: none;
+  }
+
+  .channel {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 100%;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: var(--radius);
+    text-decoration: none;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+
+  .channel:hover {
+    background: rgb(255 255 255 / 0.06);
+    border-color: var(--honey);
+  }
+
+  .channel small {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--honey);
+  }
+
+  .channel-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--honey);
+    color: var(--espresso);
+  }
+
+  .meta {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: clamp(3.5rem, 8vw, 5.5rem);
+    padding-block: 3rem;
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+  }
+
+  .meta :global(.logo) {
+    width: 180px;
+    height: auto;
+  }
+
+  .meta h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.9rem;
+    font-size: 1.25rem;
+    color: var(--honey);
+  }
+
+  .hours {
+    display: grid;
+    gap: 0.35rem;
+    list-style: none;
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  .hours li {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .hours li span:first-child {
+    min-width: 4rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  address {
+    display: grid;
+    font-style: normal;
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  .bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.5rem 2rem;
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+    font-size: 0.9rem;
+    color: rgb(255 255 255 / 0.55);
+  }
+
+  .bottom a {
+    text-decoration: none;
+  }
+
+  .bottom a:hover {
+    color: var(--honey);
+  }
+
+  @media (min-width: 640px) {
+    .channels {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .channels {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (min-width: 860px) {
+    .meta {
+      grid-template-columns: 1.4fr 1fr 1fr;
+      align-items: start;
+    }
+  }
+</style>

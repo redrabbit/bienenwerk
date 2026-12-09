@@ -1,0 +1,56 @@
+---
+// A full-width "breather" photo between sections, carrying the brand claim.
+import { Image } from "astro:assets";
+import photo from "../assets/photos/pause.jpg";
+import { site } from "../data/site";
+---
+
+<section class="pause" aria-label={site.claim}>
+  <Image
+    src={photo}
+    alt="Blühende Bergwiese vor Bergkulisse"
+    class="bg"
+    widths={[640, 1024, 1600, 2400]}
+    sizes="100vw"
+  />
+  <p class="claim reveal">{site.claim}.</p>
+</section>
+
+<style>
+  .pause {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    min-height: clamp(22rem, 70svh, 46rem);
+    overflow: hidden;
+  }
+
+  .bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pause::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(ellipse at center, rgb(42 27 19 / 0.35), rgb(42 27 19 / 0.1) 70%);
+  }
+
+  .claim {
+    padding-inline: var(--gutter);
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 13vw, 8rem);
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    color: #fff;
+    text-shadow: 0 4px 40px rgb(0 0 0 / 0.35);
+  }
+</style>

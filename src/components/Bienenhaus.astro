@@ -1,0 +1,140 @@
+---
+import { Image } from "astro:assets";
+import photo1 from "../assets/photos/bienenhaus-1.jpg";
+import photo2 from "../assets/photos/bienenhaus-2.jpg";
+import photo3 from "../assets/photos/bienenhaus-3.jpg";
+---
+
+<section id="bienenhaus" class="section bienenhaus">
+  <div class="container grid">
+    <div class="text reveal">
+      <span class="eyebrow">Das Bienenhaus</span>
+      <h2 class="h2">Ein Zuhause für fünf Bienenvölker</h2>
+      <p class="lead">
+        Unser Bienenhaus steht an einem ganz besonderen Ort, mitten in der Natur.
+        Direkt neben dem Rauschen des Bachs können Sie dem Summen der Bienen
+        lauschen und ihre wohltuende Luft atmen.
+      </p>
+      <p>
+        Hier leben unsere fünf Völker, und hier teilen wir unsere Leidenschaft
+        für das Imkerhandwerk. Das Wohl der Bienen steht dabei immer an erster
+        Stelle. Mit der Gewissheit: Ausgelernt ist nie!
+      </p>
+
+      <ul class="facts">
+        <li><strong>5</strong><span>Bienenvölker</span></li>
+        <li><strong>am Bach</strong><span>mitten in der Natur</span></li>
+        <li><strong>barrierefrei</strong><span>gut erreichbar</span></li>
+      </ul>
+    </div>
+
+    <div class="mosaic reveal">
+      <Image
+        src={photo1}
+        alt="Bienen fliegen vor dem Bienenhaus in den blauen Himmel"
+        class="photo m1"
+        widths={[480, 800, 1200, 1600]}
+        sizes="(min-width: 960px) 32vw, 100vw"
+      />
+      <Image
+        src={photo2}
+        alt="Bienen auf einer Wabe"
+        class="photo m2"
+        widths={[360, 600, 900]}
+        sizes="(min-width: 960px) 24vw, 50vw"
+      />
+      <Image
+        src={photo3}
+        alt="Aufblühende Sonnenblume"
+        class="photo m3"
+        widths={[360, 600, 900]}
+        sizes="(min-width: 960px) 24vw, 50vw"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 3.5rem;
+  }
+
+  .text {
+    display: grid;
+    gap: 1.5rem;
+    align-content: center;
+  }
+
+  .text > p:not(.lead) {
+    color: var(--muted);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--line);
+    list-style: none;
+  }
+
+  .facts li {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .facts strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 4.5vw, 2rem);
+    line-height: 1.1;
+    color: var(--brown);
+  }
+
+  .facts span {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .mosaic {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .m1 {
+    grid-column: 1 / -1;
+    aspect-ratio: 4 / 3;
+  }
+
+  .m2,
+  .m3 {
+    aspect-ratio: 4 / 5;
+  }
+
+  @media (min-width: 960px) {
+    .grid {
+      grid-template-columns: 1fr 1.15fr;
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+
+    .mosaic {
+      grid-template-columns: 1.25fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 1rem;
+      min-height: 620px;
+    }
+
+    .m1 {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      aspect-ratio: auto;
+    }
+
+    .m2,
+    .m3 {
+      aspect-ratio: auto;
+    }
+  }
+</style>

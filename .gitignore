@@ -25,3 +25,8 @@ pnpm-debug.log*
 
 # zed setting folder
 .zed/
+
+# raw footage, purchased template, local tooling output
+*.mov
+themeforest-*
+.playwright-mcp/
