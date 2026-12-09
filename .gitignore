@@ -30,3 +30,4 @@ pnpm-debug.log*
 *.mov
 themeforest-*
 .playwright-mcp/
+_incoming/

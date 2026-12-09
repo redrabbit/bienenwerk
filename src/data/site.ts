@@ -4,7 +4,7 @@ export const site = {
   claim: "Natur wirkt",
   url: "https://bienenwerk.at",
   description:
-    "bienenwerk – ein Bienenhaus mit fünf Völkern, mitten in der Natur. Bienenluft, Workshops für Groß und Klein und Produkte aus eigener Imkerei.",
+    "bienenwerk – ein Bienenhaus mitten in der Natur, direkt am Bach. Bienenluft, Workshops für Groß und Klein und Produkte aus eigener Imkerei.",
   phone: { display: "+43 650 850 8750", href: "tel:+436508508750" },
   whatsapp: "https://wa.me/436508508750",
   email: "lia@bienenwerk.at",

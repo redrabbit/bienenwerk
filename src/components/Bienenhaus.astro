@@ -3,49 +3,69 @@ import { Image } from "astro:assets";
 import photo1 from "../assets/photos/bienenhaus-1.jpg";
 import photo2 from "../assets/photos/bienenhaus-2.jpg";
 import photo3 from "../assets/photos/bienenhaus-3.jpg";
+import Icon from "./Icon.astro";
+
+// The three things bienenwerk offers, all revolving around the bee.
+const facets = [
+  { icon: "wind", title: "Bienenluft", text: "Wellness über den Bienenstöcken", href: "#bienenluft" },
+  { icon: "compass", title: "Entdecken", text: "Workshops für Groß und Klein", href: "#workshops" },
+  { icon: "droplet", title: "Honig & mehr", text: "Produkte aus eigener Imkerei", href: "#produkte" },
+] as const;
 ---
 
 <section id="bienenhaus" class="section bienenhaus">
   <div class="container grid">
     <div class="text reveal">
       <span class="eyebrow">Das Bienenhaus</span>
-      <h2 class="h2">Ein Zuhause für fünf Bienenvölker</h2>
+      <h2 class="h2">Die Biene im Mittelpunkt</h2>
       <p class="lead">
-        Unser Bienenhaus steht an einem ganz besonderen Ort, mitten in der Natur.
-        Direkt neben dem Rauschen des Bachs können Sie dem Summen der Bienen
-        lauschen und ihre wohltuende Luft atmen.
+        Bei bienenwerk dreht sich alles um die Biene. Unser Bienenhaus steht
+        mitten in der Natur, direkt am Bach – ein Ort zum Durchatmen, Entdecken
+        und Genießen.
       </p>
       <p>
-        Hier leben unsere fünf Völker, und hier teilen wir unsere Leidenschaft
-        für das Imkerhandwerk. Das Wohl der Bienen steht dabei immer an erster
-        Stelle. Mit der Gewissheit: Ausgelernt ist nie!
+        Das Wohl unserer Bienenvölker steht immer an erster Stelle. Aus ihrer
+        Arbeit und unserer Leidenschaft für das Imkerhandwerk entsteht alles,
+        was wir anbieten. Mit der Gewissheit: Ausgelernt ist nie!
       </p>
 
-      <ul class="facts">
-        <li><strong>5</strong><span>Bienenvölker</span></li>
-        <li><strong>am Bach</strong><span>mitten in der Natur</span></li>
-        <li><strong>barrierefrei</strong><span>gut erreichbar</span></li>
+      <ul class="facets">
+        {
+          facets.map((facet) => (
+            <li>
+              <a href={facet.href}>
+                <span class="facet-icon">
+                  <Icon name={facet.icon} size={20} />
+                </span>
+                <span>
+                  <strong>{facet.title}</strong>
+                  <small>{facet.text}</small>
+                </span>
+              </a>
+            </li>
+          ))
+        }
       </ul>
     </div>
 
     <div class="mosaic reveal">
       <Image
         src={photo1}
-        alt="Bienen fliegen vor dem Bienenhaus in den blauen Himmel"
+        alt="Bienenhaus aus Holz mit Bienenstöcken in einer Blumenwiese bei Sonnenuntergang"
         class="photo m1"
         widths={[480, 800, 1200, 1600]}
         sizes="(min-width: 960px) 32vw, 100vw"
       />
       <Image
         src={photo2}
-        alt="Bienen auf einer Wabe"
+        alt="Honigbienen auf einer Honigwabe"
         class="photo m2"
         widths={[360, 600, 900]}
         sizes="(min-width: 960px) 24vw, 50vw"
       />
       <Image
         src={photo3}
-        alt="Aufblühende Sonnenblume"
+        alt="Imkerin hält eine Wabe mit Bienen in die Höhe"
         class="photo m3"
         widths={[360, 600, 900]}
         sizes="(min-width: 960px) 24vw, 50vw"
@@ -70,31 +90,69 @@ import photo3 from "../assets/photos/bienenhaus-3.jpg";
     color: var(--muted);
   }
 
-  .facts {
+  /* The three offers, each linking to its section.
+     Phones: stacked rows. Wider screens: three columns. */
+  .facets {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
-    margin-top: 1rem;
-    padding-top: 1.75rem;
+    gap: 0.25rem;
+    margin-top: 0.75rem;
+    padding-top: 1.25rem;
     border-top: 1px solid var(--line);
     list-style: none;
   }
 
-  .facts li {
+  .facets a {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding-block: 0.6rem;
+    text-decoration: none;
+  }
+
+  .facet-icon {
     display: grid;
-    gap: 0.2rem;
-  }
-
-  .facts strong {
-    font-family: var(--font-display);
-    font-size: clamp(1.35rem, 4.5vw, 2rem);
-    line-height: 1.1;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--sand);
     color: var(--brown);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
   }
 
-  .facts span {
-    font-size: 0.85rem;
+  .facets a:hover .facet-icon {
+    background: var(--honey);
+    color: var(--espresso);
+  }
+
+  .facets strong {
+    display: block;
+    font-size: 1rem;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .facets small {
+    display: block;
+    font-size: 0.875rem;
+    line-height: 1.4;
     color: var(--muted);
+  }
+
+  @media (min-width: 640px) {
+    .facets {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .facets a {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
   }
 
   .mosaic {

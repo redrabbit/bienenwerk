@@ -8,7 +8,7 @@ import { site } from "../data/site";
 <section class="pause" aria-label={site.claim}>
   <Image
     src={photo}
-    alt="Blühende Bergwiese vor Bergkulisse"
+    alt="Sanfte Almwiesen mit Holzhütten vor einer Bergkulisse"
     class="bg"
     widths={[640, 1024, 1600, 2400]}
     sizes="100vw"
@@ -33,6 +33,8 @@ import { site } from "../data/site";
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* keep the peak and the huts inside the narrow phone crop */
+    object-position: 45% 50%;
   }
 
   .pause::after {

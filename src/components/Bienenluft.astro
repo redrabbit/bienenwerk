@@ -6,7 +6,7 @@ import Icon from "./Icon.astro";
 const pillars = [
   {
     title: "Das Summen",
-    text: "Der gleichmäßige Klang von fünf Bienenvölkern – sanft, ruhig und ganz nah.",
+    text: "Der gleichmäßige Klang der Bienenvölker – sanft, ruhig und ganz nah.",
   },
   {
     title: "Der Duft",
@@ -24,7 +24,7 @@ const pillars = [
     src={background}
     alt=""
     class="bg"
-    widths={[640, 1024, 1600, 1920]}
+    widths={[640, 1024, 1600, 2400]}
     sizes="100vw"
   />
   <div class="shade"></div>
@@ -69,25 +69,51 @@ const pillars = [
     color: #fff;
   }
 
+  /* Mobile: the photo is a band at the top that fades into espresso,
+     so a landscape photo isn't squeezed into a very tall section. */
   .bg {
     position: absolute;
-    inset: 0;
+    inset: 0 0 auto;
     z-index: -2;
     width: 100%;
-    height: 100%;
+    height: min(85svh, 720px);
     object-fit: cover;
+    object-position: 30% center;
   }
 
   .shade {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background:
-      linear-gradient(180deg, rgb(42 27 19 / 0.82), rgb(42 27 19 / 0.55) 45%, rgb(42 27 19 / 0.85));
+    background: linear-gradient(
+      180deg,
+      rgb(42 27 19 / 0.6) 0,
+      rgb(42 27 19 / 0.5) 180px,
+      rgb(42 27 19 / 0.85) calc(min(85svh, 720px) - 160px),
+      rgb(42 27 19) min(85svh, 720px)
+    );
+  }
+
+  @media (min-width: 860px) {
+    .bg {
+      inset: 0;
+      height: 100%;
+      object-position: center;
+    }
+
+    .shade {
+      background: linear-gradient(
+        180deg,
+        rgb(42 27 19 / 0.8),
+        rgb(42 27 19 / 0.62) 45%,
+        rgb(42 27 19 / 0.88)
+      );
+    }
   }
 
   .inner {
     display: grid;
+    text-shadow: 0 1px 12px rgb(42 27 19 / 0.5);
     gap: clamp(3rem, 7vw, 5rem);
   }
 

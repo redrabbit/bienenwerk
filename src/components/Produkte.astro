@@ -10,33 +10,39 @@ const products = [
     name: "Honig",
     text: "Naturreiner Blütenhonig aus unserer Umgebung, ohne Zusätze.",
     image: honig,
+    alt: "Glas mit goldenem Honig und Honiglöffel auf einem Holztisch",
   },
   {
     name: "Propolis",
     text: "Das Kittharz der Bienen, sorgfältig von Hand gewonnen.",
     image: propolis,
+    alt: "Pipettenfläschchen mit Propolis-Tinktur neben Propolis-Stücken",
   },
   {
     name: "Pollen",
     text: "Blütenpollen, gesammelt von unseren Bienen.",
     image: pollen,
+    alt: "Keramikschale mit bunten Blütenpollen",
   },
   {
     name: "Lippenbalsam",
     text: "Mit Bienenwachs aus der eigenen Imkerei.",
     image: lippenbalsam,
+    alt: "Dose Lippenbalsam neben Bienenwachs-Stücken",
   },
 ];
 ---
 
 <section id="produkte" class="section produkte">
-  <div class="container head reveal">
-    <span class="eyebrow">Aus dem Bienenhaus</span>
-    <h2 class="h2">Unsere Produkte</h2>
-    <p class="lead">
-      Alles aus eigener Imkerei, in kleinen Mengen und von Hand abgefüllt.
-      Erhältlich direkt bei uns – fragen Sie einfach nach.
-    </p>
+  <div class="container">
+    <div class="head reveal">
+      <span class="eyebrow">Aus dem Bienenhaus</span>
+      <h2 class="h2">Unsere Produkte</h2>
+      <p class="lead">
+        Alles aus eigener Imkerei, in kleinen Mengen und von Hand abgefüllt.
+        Erhältlich direkt bei uns – fragen Sie einfach nach.
+      </p>
+    </div>
   </div>
 
   <ul class="cards reveal">
@@ -45,9 +51,9 @@ const products = [
         <li class="card">
           <Image
             src={product.image}
-            alt={product.name}
+            alt={product.alt}
             class="photo"
-            widths={[320, 480, 720]}
+            widths={[360, 600, 900, 1200]}
             sizes="(min-width: 960px) 22vw, 70vw"
           />
           <h3>{product.name}</h3>
