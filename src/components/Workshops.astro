@@ -1,21 +1,35 @@
 ---
 import { Image } from "astro:assets";
-import photo1 from "../assets/photos/workshops-1.jpg";
-import photo2 from "../assets/photos/workshops-2.jpg";
+import erlebnis from "../assets/photos/workshop-erlebnis.jpg";
+import familien from "../assets/photos/workshop-familien.jpg";
+import werkstatt from "../assets/photos/workshop-werkstatt.jpg";
+import verkostung from "../assets/photos/workshop-verkostung.jpg";
 import Icon from "./Icon.astro";
 
 const offers = [
   {
     title: "Bienen-Erlebnis",
     text: "Eine geführte Tour am Bienenhaus: Wir schauen gemeinsam in einen Bienenstock, entdecken Waben, Brut und vielleicht sogar die Königin.",
+    photo: erlebnis,
+    alt: "Imkerin hebt eine Wabe voller Bienen aus dem Bienenstock",
   },
   {
     title: "Für Familien & Kinder",
     text: "Kindgerecht erklärt, mit viel Zeit zum Staunen, Fragen und Ausprobieren. Für Jugendliche, Familien und alle Naturbegeisterten.",
+    photo: familien,
+    alt: "Imkerin zeigt zwei Kindern in Schutzanzügen eine Honigwabe vor Bergkulisse",
   },
   {
     title: "Blick in die Werkstatt",
     text: "Hier wird geschleudert, abgefüllt und mit Bedacht verarbeitet. Erleben Sie, wie aus der Wabe Honig im Glas wird.",
+    photo: werkstatt,
+    alt: "Honig fließt aus dem Abfüllkübel in ein Glas, dahinter die Honigschleuder",
+  },
+  {
+    title: "Honigverkostung",
+    text: "Probieren Sie unsere Honige direkt am Bienenhaus – von mild bis kräftig, je nach Saison. Dazu erzählen wir, warum jeder Honig anders schmeckt.",
+    photo: verkostung,
+    alt: "Vier Schälchen mit hellem bis dunklem Honig, Holzlöffel und ein Stück Wabe",
   },
 ];
 
@@ -23,34 +37,38 @@ const facts = [
   {
     icon: "users",
     label: "Gruppengröße",
-    text: "Ab 2 Personen, je nach Gruppe bis zu 10. Mit Kindern empfehlen wir höchstens 6.",
+    text: "2 bis 10 Personen, mit Kindern höchstens 6.",
   },
   { icon: "calendar", label: "Anmeldung", text: "Eine Voranmeldung ist erforderlich." },
   {
     icon: "accessible",
     label: "Barrierefrei",
-    text: "Der Weg ist asphaltiert und leicht ansteigend.",
+    text: "Der Weg und das Bienenhaus selbst sind barrierefrei.",
   },
-  { icon: "parking", label: "Anreise", text: "Parkplatz 7, ca. 5 Gehminuten entfernt." },
+  {
+    icon: "parking",
+    label: "Anreise",
+    text: "Haltestelle und Parkplatz nur ca. 5 Gehminuten entfernt.",
+  },
 ] as const;
 
 // Shown behind "Mehr". TODO Lia: check these placeholder texts.
 const moreFacts = [
-  { icon: "clock", label: "Dauer", text: "Ein Workshop dauert etwa 1,5 bis 2 Stunden." },
+  { icon: "clock", label: "Dauer", text: "Etwa 1,5 bis 2 Stunden. Bei Bedarf gerne auch länger." },
   {
     icon: "shirt",
     label: "Kleidung",
-    text: "Feste Schuhe und helle, lange Kleidung. Schutzanzüge stellen wir bereit.",
+    text: "Feste Schuhe, helle Kleidung. Schutzanzüge stellen wir.",
   },
   {
     icon: "alert",
     label: "Allergien",
-    text: "Bei einer Bienengiftallergie sprechen Sie bitte vorab mit uns.",
+    text: "Bei Bienengiftallergie bitte vorab mit uns sprechen.",
   },
   {
     icon: "sun",
     label: "Wetter",
-    text: "Bei Regen verschieben wir gemeinsam auf einen anderen Termin.",
+    text: "Bei Regen suchen wir einen neuen Termin.",
   },
 ] as const;
 ---
@@ -66,28 +84,36 @@ const moreFacts = [
       </p>
     </header>
 
-    <div class="layout">
-      <div class="photos reveal">
-        <Image
-          src={photo1}
-          alt="Imkerin zeigt zwei Kindern in Schutzanzügen eine Honigwabe"
-          class="photo p1"
-          widths={[480, 800, 1200]}
-          sizes="(min-width: 960px) 30vw, 60vw"
-        />
-        <Image
-          src={photo2}
-          alt="Smoker auf einem Holztisch vor den Bienenstöcken"
-          class="photo p2"
-          widths={[360, 600, 900]}
-          sizes="(min-width: 960px) 20vw, 40vw"
-        />
+    <!-- Phones: each offer carries its own photo.
+         Desktop: one large photo (the "stage") that crossfades to the
+         offer you hover, focus or click. -->
+    <div class="layout" data-offers>
+      <div class="stage reveal" aria-hidden="true">
+        {
+          offers.map((offer, i) => (
+            <Image
+              src={offer.photo}
+              alt=""
+              class:list={["photo", "stage-photo", { "is-active": i === 0 }]}
+              data-stage={i}
+              widths={[600, 900, 1200]}
+              sizes="45vw"
+            />
+          ))
+        }
       </div>
 
       <ol class="offers">
         {
           offers.map((offer, i) => (
-            <li class="offer reveal">
+            <li class:list={["offer", "reveal", { "is-active": i === 0 }]} data-offer={i} tabindex="0">
+              <Image
+                src={offer.photo}
+                alt={offer.alt}
+                class="photo offer-photo"
+                widths={[480, 800, 1200]}
+                sizes="(min-width: 960px) 1px, 100vw"
+              />
               <span class="num">{String(i + 1).padStart(2, "0")}</span>
               <div>
                 <h3>{offer.title}</h3>
@@ -154,6 +180,24 @@ const moreFacts = [
   </div>
 </section>
 
+<script>
+  // Desktop: the hovered / focused / clicked offer becomes active and
+  // its photo fades in on the stage. Phones never see the stage.
+  document.querySelectorAll<HTMLElement>("[data-offers]").forEach((root) => {
+    const offers = [...root.querySelectorAll<HTMLElement>("[data-offer]")];
+    const photos = [...root.querySelectorAll<HTMLElement>("[data-stage]")];
+    const activate = (i: number) => {
+      offers.forEach((el, j) => el.classList.toggle("is-active", i === j));
+      photos.forEach((el, j) => el.classList.toggle("is-active", i === j));
+    };
+    offers.forEach((el, i) => {
+      for (const type of ["pointerenter", "focusin", "click"]) {
+        el.addEventListener(type, () => activate(i));
+      }
+    });
+  });
+</script>
+
 <style>
   .workshops {
     background: var(--sand);
@@ -171,46 +215,46 @@ const moreFacts = [
     margin-top: clamp(2.5rem, 6vw, 4.5rem);
   }
 
-  /* Phones: both photos share one height (the small one is cropped to fill).
-     Desktop: both 3:4, the small one staggered down. */
-  .photos {
-    display: grid;
-    grid-template-columns: 1.5fr 1fr;
-    gap: 0.75rem;
-  }
-
-  .p1 {
-    height: auto;
-    aspect-ratio: 3 / 4;
+  .stage {
+    display: none;
   }
 
   .offers {
     display: grid;
+    gap: 2.75rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  /* Phones: photo on top, then number + text. */
   .offer {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 1.25rem;
-    padding-block: 1.75rem;
-    border-top: 1px solid var(--line);
+    column-gap: 1.25rem;
   }
 
-  .offer:last-child {
-    border-bottom: 1px solid var(--line);
+  .offer :global(.offer-photo) {
+    grid-column: 1 / -1;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 1.25rem;
   }
 
   .num {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-top: 0.1rem;
+    border-radius: 50%;
+    background: var(--honey);
     font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 700;
-    color: var(--brown);
-    padding-top: 0.45rem;
-    width: 1.5rem;
+    color: var(--espresso);
     font-variant-numeric: tabular-nums;
+    transition: background-color 0.3s;
   }
 
   .offer h3 {
@@ -268,11 +312,11 @@ const moreFacts = [
   }
 
   /* "Mehr" / "Weniger": a small, quiet text link at the very end.
-     The slot keeps a fixed height, so opening never moves the box. */
+     Phones/tablets: opening pushes the page down.
+     Desktop: the facts float over the next section (see media query). */
   .more-slot {
     --pad: clamp(1.75rem, 5vw, 2.75rem);
     --pad-end: clamp(1rem, 3vw, 2rem);
-    height: 1.5rem; /* = .toggle height */
     margin-bottom: -0.75rem; /* sit a bit closer to the bottom edge */
   }
 
@@ -309,29 +353,17 @@ const moreFacts = [
     transform: rotate(180deg);
   }
 
-  /* Open: <details> floats over the next section (no `top`, so it starts
-     right where "Mehr" was), with room at the bottom for the summary. */
+  /* Open (phones): the extra facts sit in the flow, "Weniger" below them. */
   .more[open] {
-    position: absolute; /* anchored to .info-body */
-    left: 0;
-    right: 0;
-    z-index: 20;
-    padding: 0 var(--pad) calc(var(--pad-end) + 3rem);
-    border-radius: 0 0 var(--radius) var(--radius);
-    background: var(--cream);
-    box-shadow: 0 30px 50px -30px rgb(42 27 19 / 0.45);
+    position: relative;
+    padding-bottom: 3rem; /* room for the toggle */
     animation: drop-in 0.25s ease;
   }
 
   .more[open] .toggle {
     position: absolute;
-    left: var(--pad);
-    bottom: var(--pad-end);
-  }
-
-  /* While open, square the corner where the box meets the panel. */
-  .info:has(.more[open]) {
-    border-bottom-right-radius: 0;
+    left: 0;
+    bottom: 0;
   }
 
   @keyframes drop-in {
@@ -369,7 +401,7 @@ const moreFacts = [
     color: var(--muted);
   }
 
-  @media (min-width: 700px) {
+  @media (min-width: 800px) {
     .fact-list {
       grid-template-columns: repeat(2, 1fr);
       gap: 1.75rem 2.5rem;
@@ -380,6 +412,11 @@ const moreFacts = [
     .more[open] {
       animation: none;
     }
+
+    .stage :global(.stage-photo) {
+      transform: none;
+      transition: none;
+    }
   }
 
   @media (min-width: 960px) {
@@ -389,22 +426,108 @@ const moreFacts = [
       align-items: center;
     }
 
-    .photos {
-      align-items: start;
+    /* The stage: all photos stacked, the active one fades in. */
+    .stage {
+      position: relative;
+      display: block;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 30px 60px -35px rgb(42 27 19 / 0.5);
     }
 
-    .p2 {
-      height: auto;
-      aspect-ratio: 3 / 4;
-      margin-top: 4rem;
+    .stage :global(.stage-photo) {
+      position: absolute;
+      inset: 0;
+      border-radius: 0;
+      opacity: 0;
+      transform: scale(1.04);
+      transition:
+        opacity 0.6s ease,
+        transform 1.2s ease;
     }
 
+    .stage :global(.stage-photo.is-active) {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Offers become a list of "tabs" next to the stage. */
+    .offers {
+      gap: 0;
+    }
+
+    .offer :global(.offer-photo) {
+      display: none;
+    }
+
+    .offer {
+      padding-block: 1.75rem;
+      border-top: 1px solid var(--line);
+      cursor: pointer;
+    }
+
+    /* Fade the text, not the <li>: its opacity belongs to the reveal. */
+    .offer > div {
+      transition: opacity 0.3s;
+    }
+
+    .offer:not(.is-active):not(:hover) > div {
+      opacity: 0.5;
+    }
+
+    .offer:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .offer:not(.is-active) .num {
+      background: var(--line);
+    }
+
+    .offer:focus-visible {
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+
+  }
+
+  /* "Gut zu wissen" side by side only once the facts have room for two
+     comfortable columns; below that it stays stacked and "Mehr" pushes. */
+  @media (min-width: 1200px) {
     .info {
       grid-template-columns: minmax(16rem, 1fr) 2.2fr;
     }
 
     .info-intro {
       border-radius: var(--radius) 0 0 var(--radius);
+    }
+
+    /* The slot keeps a fixed height, so opening never moves the box. */
+    .more-slot {
+      height: 1.5rem; /* = .toggle height */
+    }
+
+    /* Open: <details> floats over the next section (no `top`, so it starts
+       right where "Mehr" was), with room at the bottom for the summary. */
+    .more[open] {
+      position: absolute; /* anchored to .info-body */
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: 0 var(--pad) calc(var(--pad-end) + 3rem);
+      border-radius: 0 0 var(--radius) var(--radius);
+      background: var(--cream);
+      box-shadow: 0 30px 50px -30px rgb(42 27 19 / 0.45);
+    }
+
+    .more[open] .toggle {
+      left: var(--pad);
+      bottom: var(--pad-end);
+    }
+
+    /* While open, square the corner where the box meets the panel. */
+    .info:has(.more[open]) {
+      border-bottom-right-radius: 0;
     }
   }
 </style>

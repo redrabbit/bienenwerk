@@ -27,7 +27,7 @@ Astro resizes and converts them to WebP at build time, so originals can be large
 | `bienenhaus-1.jpg` | Bienenhaus, large photo |
 | `bienenhaus-2.jpg`, `bienenhaus-3.jpg` | Bienenhaus, small photos |
 | `bienenluft.jpg` | Bienenluft background (keep it calm, text sits on top) |
-| `workshops-1.jpg`, `workshops-2.jpg` | Workshops (portrait crop) |
+| `workshop-erlebnis.jpg`, `workshop-familien.jpg`, `workshop-werkstatt.jpg`, `workshop-verkostung.jpg` | Workshops, one per offer (4:5 portrait) |
 | `natur-wirkt.jpg` | Full-width "Natur wirkt." image |
 | `produkt-*.jpg` | Product cards (4:5 crop) |
 
@@ -39,5 +39,5 @@ Encoded from the source clip with ffmpeg (H.264, no audio, faststart, last secon
 ffmpeg -i source.mp4 -an -filter_complex "[0:v]scale=1280:720,fps=25,format=yuv420p,split[a][b];[a]trim=1:15,setpts=PTS-STARTPTS[A];[b]trim=0:1,setpts=PTS-STARTPTS[B];[A][B]xfade=transition=fade:duration=1:offset=13,format=yuv420p[v]" -map "[v]" -c:v libx264 -preset veryslow -crf 28 -movflags +faststart public/video/hero-landscape.mp4
 ```
 
-For `hero-portrait.mp4` replace `scale=1280:720` with `crop=608:1080:(iw-608)/2+120:0,scale=540:960`.
+For `hero-portrait.mp4` replace `scale=1280:720` with `crop=608:1080:100:0,scale=540:960` (left part of the frame, where the bees fly).
 Then grab the first frame as the poster: `ffmpeg -i public/video/hero-landscape.mp4 -frames:v 1 src/assets/video/hero-poster.jpg`.

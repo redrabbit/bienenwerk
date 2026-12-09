@@ -75,6 +75,15 @@ const poster = await getImage({ src: posterSource, width: 1280, format: "webp" }
     object-fit: cover;
   }
 
+  /* Phones: the portrait video is cut from the left of the frame, where
+     the bees fly. Shift the (landscape) poster the same way so the frame
+     doesn't jump when the video starts. */
+  @media (orientation: portrait) and (max-width: 900px) {
+    .hero-video {
+      object-position: 10% center;
+    }
+  }
+
   .hero-shade {
     position: absolute;
     inset: 0;
