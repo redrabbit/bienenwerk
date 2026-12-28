@@ -8,7 +8,7 @@ import { contact } from "../data/site";
 const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
 ---
 
-<dialog class="panel" aria-labelledby="panel-title" data-panel>
+<dialog class="panel" aria-labelledby="panel-title" closedby="any" data-panel>
   <header>
     <a class="icon" aria-label="Zurück" data-back><Icon name="arrow-left" size={26} /></a>
     <h2 id="panel-title" tabindex="-1" autofocus data-title></h2>
@@ -30,20 +30,18 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
   <div data-view="empty-cart" class="cart">
     <p class="notice" role="status" data-notice></p>
     <p class="lead">Ihr Warenkorb ist leer.</p>
-    <button class="btn btn--dark" data-close>Weiter einkaufen</button>
+    <a class="btn btn--dark" href="#produkte">Weiter einkaufen</a>
   </div>
 
   <div data-view="cart" class="cart">
     <p class="notice" role="status" data-notice></p>
     <ul data-lines></ul>
-    <fieldset data-destination>
-      <legend>Lieferung</legend>
-      {
-        Object.entries(zones).map(([code, { name }]) => (
-          <label><input type="radio" name="destination" value={code} />{name}</label>
-        ))
-      }
-    </fieldset>
+    <label>
+      Lieferung
+      <select data-destination>
+        {Object.entries(zones).map(([code, { name }]) => <option value={code}>{name}</option>)}
+      </select>
+    </label>
     <dl>
       <div><dt>Zwischensumme</dt><dd data-subtotal></dd></div>
       <div><dt>Versand</dt><dd data-shipping></dd></div>
@@ -53,7 +51,6 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
       Die Bestellung ist zu schwer für ein Paket. Bitte verringern Sie die Menge oder rufen Sie uns an.
     </p>
     <button class="btn btn--honey" data-checkout>Zur Kassa</button>
-    <button class="btn btn--plain" data-close>Weiter einkaufen</button>
     <p class="hint">
       Alle Preise inkl. MwSt. Es gelten unsere <a href="/agb">AGB</a>. Informationen zum
       <a href="/widerruf">Widerrufsrecht</a>.
@@ -208,7 +205,7 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
 
     const destination = $destination.get();
     const { subtotal, shipping, total } = calculateTotals(destination, lines);
-    panel.querySelector<HTMLInputElement>(`[value=${destination}]`)!.checked = true;
+    find<HTMLSelectElement>(panel, "destination").value = destination;
     find(panel, "subtotal").textContent = formatPrice(subtotal);
     find(panel, "shipping").textContent = shipping === null ? "–" : formatPrice(shipping);
     find(panel, "total").textContent = total === null ? "–" : formatPrice(total);
@@ -253,12 +250,12 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
   }
 
   find(panel, "destination").onchange = (event) =>
-    $destination.set((event.target as HTMLInputElement).value as Destination);
-  panel.querySelectorAll<HTMLElement>("[data-close]").forEach((button) => (button.onclick = () => panel.close()));
+    $destination.set((event.target as HTMLSelectElement).value as Destination);
+  find(panel, "close").onclick = () => panel.close();
 
-  // Also after Escape.
+  // Also after Escape and "Weiter einkaufen".
   panel.onclose = () => {
-    if (location.hash === "#warenkorb") $notice.set("");
+    if (title.textContent === "Warenkorb") $notice.set("");
     history.replaceState(null, "", location.pathname);
   };
 
@@ -443,7 +440,7 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
 
   .notice,
   .error,
-  legend {
+  label {
     font-weight: 700;
   }
 
@@ -470,7 +467,6 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
 
   select {
     min-height: 2.75rem;
-    margin: 0.6rem 0.75rem 0 0;
     padding: 0.4rem 2.25rem 0.4rem 0.75rem;
     border: 1px solid var(--muted);
     border-radius: 0.6rem;
@@ -481,6 +477,59 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
       no-repeat right 0.6rem center / 1.1rem;
     color: inherit;
     font: inherit;
+    font-weight: 400;
+    cursor: pointer;
+  }
+
+  .line select {
+    margin: 0.6rem 0.75rem 0 0;
+  }
+
+  label {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  /* Styles the open list too. Other browsers show their own list. */
+  @supports (appearance: base-select) {
+    select,
+    select::picker(select) {
+      appearance: base-select;
+    }
+
+    select::picker-icon {
+      display: none;
+    }
+
+    select::picker(select) {
+      margin-block: 0.35rem;
+      padding: 0.35rem;
+      border: 1px solid var(--line);
+      border-radius: 0.8rem;
+      background: #fff;
+      box-shadow: 0 0.75rem 2rem rgb(42 27 19 / 0.18);
+    }
+
+    option {
+      min-height: 2.75rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 0.5rem;
+    }
+
+    option:hover,
+    option:focus-visible {
+      background: var(--sand);
+    }
+
+    option:checked {
+      font-weight: 700;
+    }
+
+    option::checkmark {
+      order: 1;
+      margin-left: auto;
+      color: var(--brown);
+    }
   }
 
   .remove {
@@ -494,27 +543,6 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
     cursor: pointer;
   }
 
-  fieldset {
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  label {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 2.75rem;
-    cursor: pointer;
-  }
-
-  input {
-    width: 1.25rem;
-    height: 1.25rem;
-    margin: 0;
-    accent-color: var(--brown);
-  }
-
   dl div {
     display: flex;
     justify-content: space-between;
@@ -523,12 +551,6 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
   .total {
     font-size: 1.2rem;
     font-weight: 700;
-  }
-
-  .btn--plain {
-    border-color: var(--line);
-    background: none;
-    color: inherit;
   }
 
   @media (min-width: 640px) {
