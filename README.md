@@ -13,7 +13,7 @@ npm run build    # output in .cloudflare/output/
 - `src/pages/index.astro`: page order (Hero → Bienenhaus → Bienenluft → Workshops → Pause → Produkte → Footer/Kontakt)
 - `src/components/`: one file per section, text lives directly in there
 - `src/data/site.ts`: contact details (phone and WhatsApp, e-mail, Instagram, address) and the navigation
-- `src/data/shop.ts`: shop settings: product cards, box weight, countries, delivery prices, maximum quantity
+- `src/data/shop.ts`: shop settings: product cards, delivery prices by destination and weight, maximum quantity
 - `src/lib/cart.ts`: cart (localStorage), loaded products and the calculation of delivery and total
 - `src/lib/stripe.ts`: reads and checks products from Stripe, server only
 - `src/components/ShopPanel.astro`: the side panel with products and cart

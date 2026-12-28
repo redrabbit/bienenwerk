@@ -1,11 +1,10 @@
 // The cart and the loaded products in the browser. The checkout only uses calculateTotals.
 import { persistentAtom, persistentJSON } from "@nanostores/persistent";
 import { atom } from "nanostores";
-import { boxWeight, countries, maxQuantity } from "../data/shop";
+import { maxQuantity, maxWeights, zones } from "../data/shop";
 import type { Product } from "./stripe";
 
-/** A country, or "pickup" for collecting the order at the farm. */
-export type Destination = keyof typeof countries | "pickup";
+export type Destination = keyof typeof zones;
 
 // Kept in localStorage.
 export const $cart = persistentJSON<Record<string, number>>("bienenwerk:cart", {}); // { productId: quantity }
@@ -55,10 +54,8 @@ export function calculateTotals(
   lines: { price: number; weight: number; quantity: number }[],
 ) {
   const subtotal = lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
-  const weight = lines.reduce((sum, line) => sum + line.weight * line.quantity, boxWeight);
-  const shipping =
-    destination === "pickup"
-      ? 0
-      : (countries[destination].steps.find((step) => weight <= step.maxWeight)?.price ?? null);
+  const weight = lines.reduce((sum, line) => sum + line.weight * line.quantity, 0);
+  const step = maxWeights.findIndex((maxWeight) => weight <= maxWeight);
+  const shipping = zones[destination].prices[step] ?? null;
   return { subtotal, shipping, total: shipping === null ? null : subtotal + shipping };
 }

@@ -10,26 +10,18 @@ export const categories = [
   { slug: "lippenbalsam", name: "Lippenbalsam" },
 ] as const;
 
-/** Box and padding, added once per order. */
-export const boxWeight = 300;
-
-// Steps from light to heavy. maxWeight is inclusive and counts the box.
-// To deliver to another country, add it here.
-export const countries = {
-  AT: {
-    name: "Österreich",
-    steps: [
-      { maxWeight: 2000, price: 590 },
-      { maxWeight: 5000, price: 790 },
-      { maxWeight: 10000, price: 990 },
-    ],
-  },
-  DE: {
-    name: "Deutschland",
-    steps: [
-      { maxWeight: 2000, price: 1190 },
-      { maxWeight: 5000, price: 1590 },
-      { maxWeight: 10000, price: 1990 },
+// Delivery prices up to 4, 10, 20 and 30 kg. Based on the Post's "Paketmarke" (January 2027):
+// up to 4 kg one PM 45, up to 10 kg one PM 70, above that several PM 70.
+export const maxWeights = [4000, 10000, 20000, 30000];
+export const zones = {
+  AT: { name: "Österreich", prices: [590, 890, 1790, 2590], countries: ["AT"] },
+  DE: { name: "Deutschland", prices: [1390, 2090, 3990, 5990], countries: ["DE"] },
+  EU: {
+    name: "Andere EU-Länder",
+    prices: [1790, 2490, 4790, 7190],
+    countries: [
+      "BE", "BG", "CY", "CZ", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE",
+      "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK",
     ],
   },
 } as const;

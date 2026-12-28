@@ -52,10 +52,9 @@ Das Produkt kann sofort nicht mehr bestellt werden und verschwindet kurz darauf 
 ## Bestellungen finden
 
 1. **Transaktionen** (Transactions) öffnen. Jede erfolgreiche Zahlung ist eine Bestellung. In der Beschreibung steht, was bestellt wurde, zum Beispiel „2× Blütenhonig 500 g“.
-2. Steht am Anfang **„ABHOLUNG AM HOF“**, holt die Kundin oder der Kunde selbst ab. Dann gibt es keine Lieferadresse.
-3. Die Zahlung anklicken. Dort stehen die E-Mail-Adresse und, bei Versand, die Lieferadresse.
+2. Die Zahlung anklicken. Dort stehen die Lieferadresse und die E-Mail-Adresse.
 
-Stripe merkt sich nicht, was schon verschickt oder abgeholt wurde. Am besten eine Notiz bei der Zahlung hinzufügen, zum Beispiel „verschickt am 12.3.“.
+Stripe merkt sich nicht, was schon verschickt wurde. Am besten eine Notiz bei der Zahlung hinzufügen, zum Beispiel „verschickt am 12.3.“.
 
 ## Ein Produkt erscheint nicht auf der Website?
 

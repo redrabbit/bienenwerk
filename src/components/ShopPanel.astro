@@ -2,7 +2,7 @@
 // The shop's side panel. The address decides what it shows:
 // /#honig, /#propolis, … the products of that card, /#warenkorb the cart.
 import Icon from "./Icon.astro";
-import { countries, maxQuantity } from "../data/shop";
+import { maxQuantity, zones } from "../data/shop";
 import { contact } from "../data/site";
 
 const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
@@ -39,11 +39,10 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
     <fieldset data-destination>
       <legend>Lieferung</legend>
       {
-        Object.entries(countries).map(([code, { name }]) => (
+        Object.entries(zones).map(([code, { name }]) => (
           <label><input type="radio" name="destination" value={code} />{name}</label>
         ))
       }
-      <label><input type="radio" name="destination" value="pickup" />Abholung am Hof</label>
     </fieldset>
     <dl>
       <div><dt>Zwischensumme</dt><dd data-subtotal></dd></div>
@@ -51,7 +50,7 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
       <div class="total"><dt>Gesamt</dt><dd data-total></dd></div>
     </dl>
     <p class="error" role="alert" data-too-heavy>
-      Die Bestellung ist zu schwer für ein Paket. Bitte verringern Sie die Menge oder wählen Sie die Abholung am Hof.
+      Die Bestellung ist zu schwer für ein Paket. Bitte verringern Sie die Menge oder rufen Sie uns an.
     </p>
     <button class="btn btn--honey" data-checkout>Zur Kassa</button>
     <button class="btn btn--plain" data-close>Weiter einkaufen</button>
@@ -211,7 +210,7 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
     const { subtotal, shipping, total } = calculateTotals(destination, lines);
     panel.querySelector<HTMLInputElement>(`[value=${destination}]`)!.checked = true;
     find(panel, "subtotal").textContent = formatPrice(subtotal);
-    find(panel, "shipping").textContent = shipping === null ? "–" : shipping ? formatPrice(shipping) : "kostenlos";
+    find(panel, "shipping").textContent = shipping === null ? "–" : formatPrice(shipping);
     find(panel, "total").textContent = total === null ? "–" : formatPrice(total);
     find(panel, "too-heavy").hidden = total !== null;
     checkout.disabled = total === null;
