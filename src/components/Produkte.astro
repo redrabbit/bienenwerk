@@ -4,6 +4,7 @@ import honig from "../assets/photos/produkt-honig.jpg";
 import propolis from "../assets/photos/produkt-propolis.jpg";
 import pollen from "../assets/photos/produkt-pollen.jpg";
 import pflege from "../assets/photos/produkt-lippenbalsam.jpg";
+import Icon from "./Icon.astro";
 import { categories } from "../data/shop";
 import { contact } from "../data/site";
 
@@ -34,7 +35,7 @@ const cards = {
 <section id="produkte" class="section produkte">
   <div class="container">
     <div class="head reveal">
-      <span class="eyebrow">Aus dem Bienenhaus</span>
+      <span class="eyebrow">Online-Shop</span>
       <h2 class="h2">Unsere Produkte</h2>
       <p class="lead">
         Alles aus eigener Imkerei, in kleinen Mengen und von Hand abgefüllt.
@@ -57,16 +58,22 @@ const cards = {
     {
       categories.map(({ slug, name }) => (
         <li class="card">
-          <Image
-            src={cards[slug].image}
-            alt={cards[slug].alt}
-            class="photo"
-            widths={[360, 600, 900, 1200]}
-            sizes="(min-width: 960px) 22vw, 70vw"
-          />
-          <h3><a data-card={slug}>{name}</a></h3>
+          <div class="cover">
+            <Image
+              src={cards[slug].image}
+              alt={cards[slug].alt}
+              class="photo"
+              widths={[360, 600, 900, 1200]}
+              sizes="(min-width: 960px) 22vw, 70vw"
+            />
+            <h3><a data-card={slug}>{name}</a></h3>
+          </div>
           <p>{cards[slug].text}</p>
-          <p class="price" data-price>Preis wird geladen …</p>
+          {/* Looks like a button, but the link above covers the whole card. */}
+          <p class="btn btn--honey">
+            <Icon name="cart" size={18} />
+            <span data-price>Preis wird geladen …</span>
+          </p>
         </li>
       ))
     }
@@ -81,7 +88,7 @@ const cards = {
     document.querySelectorAll<HTMLAnchorElement>("[data-card]").forEach((card) => {
       const cheapest = products.find(({ category }) => category === card.dataset.card);
       card.closest("li")!.querySelector("[data-price]")!.textContent = cheapest
-        ? `ab ${formatPrice(cheapest.price)}`
+        ? `Kaufen ab ${formatPrice(cheapest.price)}`
         : "";
       if (cheapest) card.href = `#${cheapest.category}`;
       else card.removeAttribute("href");
@@ -118,29 +125,65 @@ const cards = {
   }
 
   .card {
+    position: relative;
     display: flex;
     flex-direction: column;
+    padding: 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
     scroll-snap-align: start;
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s;
+  }
+
+  /* The title lies on the photo. No position: relative here, or the link would only cover the photo. */
+  .cover {
+    display: grid;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    border-radius: calc(var(--radius) - 0.4rem);
+  }
+
+  .cover > :global(*) {
+    grid-area: 1 / 1;
   }
 
   .card :global(.photo) {
     height: auto;
-    aspect-ratio: 4 / 5;
-    margin-bottom: 1.1rem;
+    aspect-ratio: 1;
+    border-radius: 0;
   }
 
   .card h3 {
-    font-size: 1.6rem;
-    margin-bottom: 0.35rem;
+    align-self: end;
+    padding: 3.5rem 1rem 0.8rem;
+    background: linear-gradient(transparent, rgb(42 27 19 / 0.8));
+    font-size: 1.8rem;
+    color: #fff;
   }
 
-  .card p {
+  .cover + p {
+    margin: 0 0.6rem 1.1rem;
     color: var(--muted);
     font-size: 0.98rem;
   }
 
-  .card {
-    position: relative;
+  /* At the bottom, in line across all cards. */
+  .card .btn {
+    min-height: 2.75rem;
+    margin-top: auto;
+    padding: 0.5rem;
+  }
+
+  /* Loading or nothing to buy: plain text instead of a button. */
+  .card:not(:has(a[href])) .btn {
+    background: none;
+  }
+
+  .card:not(:has(a[href])) .btn :global(svg) {
+    display: none;
   }
 
   /* The link covers the whole card. It only has a href if there is something to buy. */
@@ -164,18 +207,15 @@ const cards = {
     outline-offset: -3px;
   }
 
-  .card:has(a[href]:hover) h3 {
-    text-decoration: underline;
-    text-decoration-color: var(--honey);
-    text-underline-offset: 0.2em;
+  .card:has(a[href]:hover) {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -25px rgb(42 27 19 / 0.5);
   }
 
-  .card .price {
-    min-height: 1.65em;
-    margin-top: 0.6rem;
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--ink);
+  @media (prefers-reduced-motion: reduce) {
+    .card:has(a[href]:hover) {
+      transform: none;
+    }
   }
 
   @media (min-width: 640px) {
