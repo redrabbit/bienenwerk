@@ -6,7 +6,7 @@ import photo from "../assets/photos/natur-wirkt.jpg";
 
 ---
 
-<section class="pause" aria-labelledby="pause-title">
+<section class="break" aria-labelledby="break-title">
   <Image
     src={photo}
     alt="Sanfte Almwiesen mit Holzhütten vor einer Bergkulisse"
@@ -17,7 +17,7 @@ import photo from "../assets/photos/natur-wirkt.jpg";
 
   <div class="inner container reveal">
     <span class="eyebrow">Trins · Gschnitztal · Tirol</span>
-    <h2 id="pause-title" class="claim">Natur wirkt.</h2>
+    <h2 id="break-title" class="claim">Natur wirkt.</h2>
     <p class="text">
       Am Eingang des Gschnitztals, am Fuß von Habicht und Tribulaun –
       hier sind unsere Bienen zu Hause.
@@ -26,7 +26,7 @@ import photo from "../assets/photos/natur-wirkt.jpg";
 </section>
 
 <style>
-  .pause {
+  .break {
     position: relative;
     isolation: isolate;
     display: grid;
@@ -47,7 +47,7 @@ import photo from "../assets/photos/natur-wirkt.jpg";
   }
 
   /* Soft vignette so the claim and the line below stay readable. */
-  .pause::after {
+  .break::after {
     content: "";
     position: absolute;
     inset: 0;

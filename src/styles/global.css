@@ -104,7 +104,7 @@ dd {
 
 /* Menu links skip most of a section's top spacing and stop just above its heading. */
 .section,
-.bienenluft,
+.therapy,
 .footer {
   scroll-margin-top: calc(2.5rem - var(--section));
 }

@@ -8,7 +8,7 @@ export const contact = {
 };
 
 export const nav = [
-  { href: "#bienenhaus", label: "Über uns" },
+  { href: "#ueber-uns", label: "Über uns" },
   { href: "#bienenluft", label: "Bienenluft" },
   { href: "#workshops", label: "Workshops" },
   { href: "#produkte", label: "Produkte" },

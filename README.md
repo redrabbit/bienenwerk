@@ -16,7 +16,7 @@ npm run build    # output in .cloudflare/output/
 - `src/data/shop.ts`: shop settings: product cards, delivery prices by destination and weight, maximum quantity
 - `src/lib/cart.ts`: cart (localStorage), loaded products and the calculation of delivery and total
 - `src/lib/stripe.ts`: reads and checks products from Stripe, server only
-- `src/components/ShopPanel.astro`: the side panel with products and cart
+- `src/components/CartPanel.astro`: the side panel with products and cart
 - `src/pages/`: `/thanks`, `/rechtliches` (Impressum, privacy, terms, withdrawal, warranty) and the two endpoints in `api/`
 - `src/styles/global.css`: brand colours, fonts, buttons
 - `src/assets/photos/`: every photo on the page, named after its slot
