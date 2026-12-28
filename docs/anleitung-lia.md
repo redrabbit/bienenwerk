@@ -18,7 +18,7 @@ Die Namen der Schaltflächen können je nach Sprache und Version von Stripe etwa
 
 | Schlüssel | Pflicht? | Bedeutung | Beispiel |
 | --- | --- | --- | --- |
-| `category` | ja | Karte auf der Startseite: `Honig`, `Propolis`, `Pollen` oder `Lippenbalsam`, genau so geschrieben | `Honig` |
+| `category` | ja | Karte auf der Startseite: `Honig`, `Propolis`, `Pollen` oder `Pflege`, genau so geschrieben | `Honig` |
 | `product` | ja | Name des Eintrags. Bei allen Größen desselben Produkts **gleich** | `Blütenhonig` |
 | `variant` | nein | Text auf dem Knopf für die Größe | `500 g` |
 | `shipping_weight` | ja | Gewicht in Gramm, **mit Glas, ohne Versandkarton**, nur die Zahl | `750` |

@@ -7,7 +7,7 @@ export const categories = [
   { slug: "honig", name: "Honig" },
   { slug: "propolis", name: "Propolis" },
   { slug: "pollen", name: "Pollen" },
-  { slug: "lippenbalsam", name: "Lippenbalsam" },
+  { slug: "pflege", name: "Pflege" },
 ] as const;
 
 // Delivery prices up to 4, 10, 20 and 30 kg. Based on the Post's "Paketmarke" (January 2027):
