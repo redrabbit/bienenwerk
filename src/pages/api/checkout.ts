@@ -56,6 +56,8 @@ export const POST: APIRoute = async ({ request }) => {
     ],
     // Needs a terms of service URL in the Stripe dashboard.
     consent_collection: { terms_of_service: "required" },
+    // Always euros: no conversion to the customer's local currency.
+    adaptive_pricing: { enabled: false },
     automatic_tax: { enabled: false },
     invoice_creation: { enabled: false },
     // Makes orders recognisable in the dashboard's payment list.
