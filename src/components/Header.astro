@@ -26,27 +26,32 @@ const base = home ? "" : "/";
 
     <nav class="nav" aria-label="Hauptnavigation">
       {nav.map((item) => <a href={base + item.href}>{item.label}</a>)}
-      <a href="#kontakt" class="btn btn--honey nav-cta">Kontakt</a>
+      <a href="#kontakt" class="btn btn--honey nav-cta">
+        Kontakt
+        <!-- The same bee in brown, cut off at the button's edge. The yellow one
+             flies behind the button, so together they look like one bee. -->
+        <span class="bee-window" aria-hidden="true">
+          <span class="bee">
+            <span class="bee-body">
+              <svg viewBox="0 0 24 24" width="18" height="18"><use href="#bee"></use></svg>
+            </span>
+          </span>
+        </span>
+      </a>
 
       <!-- Active-section marker: a line that slides between the links,
            led by a little bee. Positioned by the script below. -->
       <span class="indicator" aria-hidden="true"></span>
       <span class="bee" aria-hidden="true">
         <span class="bee-body">
-          <svg
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.4"
-            stroke-linecap="round"
-          >
-            <ellipse cx="9.5" cy="7.5" rx="2.4" ry="3.4" transform="rotate(-25 9.5 7.5)" />
-            <ellipse cx="13.5" cy="7.5" rx="2.4" ry="3.4" transform="rotate(25 13.5 7.5)" />
-            <ellipse cx="11.5" cy="14.5" rx="6" ry="4" />
-            <path d="M10 10.7v7.6M13.2 10.7v7.6" />
-            <circle cx="19.6" cy="14" r="1.8" />
+          <svg viewBox="0 0 24 24" width="18" height="18">
+            <g id="bee" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+              <ellipse cx="9.5" cy="7.5" rx="2.4" ry="3.4" transform="rotate(-25 9.5 7.5)"></ellipse>
+              <ellipse cx="13.5" cy="7.5" rx="2.4" ry="3.4" transform="rotate(25 13.5 7.5)"></ellipse>
+              <ellipse cx="11.5" cy="14.5" rx="6" ry="4"></ellipse>
+              <path d="M10 10.7v7.6M13.2 10.7v7.6"></path>
+              <circle cx="19.6" cy="14" r="1.8"></circle>
+            </g>
           </svg>
         </span>
       </span>
@@ -99,36 +104,50 @@ const base = home ? "" : "/";
   let marked: HTMLAnchorElement | undefined;
   let lastX = 0;
 
+  // The middle of the "t" at the end of "Kontakt", measured from the nav.
+  const cta = nav.querySelector<HTMLAnchorElement>(".nav-cta")!;
+  const lastLetterX = () => {
+    const text = cta.firstChild as Text;
+    const end = text.data.trimEnd().length;
+    const range = document.createRange();
+    range.setStart(text, end - 1);
+    range.setEnd(text, end);
+    const { left, width } = range.getBoundingClientRect();
+    return left + width / 2 - nav.getBoundingClientRect().left;
+  };
+
   const moveMarker = (link: HTMLAnchorElement | undefined, fly = true) => {
-    if (!link || link.classList.contains("btn")) {
+    if (!link) {
       nav.removeAttribute("data-marker");
       marked = undefined;
-      // Remember where the bee "went": back up to the hero is left of all
-      // links, Kontakt is right of them. Coming back, it faces the right way.
-      lastX = link ? Infinity : -Infinity;
+      lastX = -Infinity; // the hero is left of all links
       return;
     }
+    // At Kontakt the line shrinks to nothing and the bee lands on the last "t".
+    const landing = link === cta;
     const x = link.offsetLeft;
-    const w = link.offsetWidth;
+    const w = landing ? 0 : link.offsetWidth;
     const shown = nav.hasAttribute("data-marker");
-    const dir = x < lastX ? -1 : 1;
+    const dir = x < lastX && !landing ? -1 : 1;
     // Appearing from nothing: jump into place, no flight.
     nav.toggleAttribute("data-instant", !shown || !fly);
     nav.style.setProperty("--x", `${x}px`);
     nav.style.setProperty("--w", `${w}px`);
     // The bee sits just past the leading end of the line (it is 18px wide).
-    nav.style.setProperty("--bee-x", `${dir > 0 ? x + w + 3 : x - 21}px`);
+    nav.style.setProperty("--bee-x", `${landing ? lastLetterX() + 1 : dir > 0 ? x + w + 3 : x - 21}px`);
+    nav.style.setProperty("--cta-x", `${cta.offsetLeft}px`);
+    nav.toggleAttribute("data-landed", landing);
     nav.style.setProperty("--dir", String(dir));
     nav.setAttribute("data-marker", "");
     // A little drift on each flight, randomised so no two look alike:
     // pick new waypoints, then restart the animation.
-    if (shown && fly && link !== marked) {
+    nav.removeAttribute("data-flying");
+    if (shown && fly && !landing && link !== marked) {
       const rand = (min: number, max: number) => min + Math.random() * (max - min);
       for (const i of [1, 2, 3]) {
         nav.style.setProperty(`--y${i}`, `${rand(-2.5, 0.5).toFixed(1)}px`);
         nav.style.setProperty(`--r${i}`, `${rand(-7, 7).toFixed(1)}deg`);
       }
-      nav.removeAttribute("data-flying");
       void nav.offsetWidth;
       nav.setAttribute("data-flying", "");
     }
@@ -324,6 +343,7 @@ const base = home ? "" : "/";
        led by a bee that turns around when flying left. */
     .nav {
       position: relative;
+      isolation: isolate;
       --ease: cubic-bezier(0.65, 0, 0.35, 1);
     }
 
@@ -351,11 +371,41 @@ const base = home ? "" : "/";
     .bee {
       top: calc(50% + 1rem - 10px); /* body centred on the line */
       /* the bee leads: it arrives a little before the line */
-      transition-duration: 0.5s, 0.5s, 0.3s;
       transform: translateX(var(--bee-x, 0));
+      transition:
+        transform 0.5s var(--ease),
+        translate 0.5s var(--ease),
+        opacity 0.3s;
     }
 
-    .nav[data-marker] .indicator,
+    /* The yellow bee flies behind the button, the brown one only inside it. */
+    .nav > .bee {
+      z-index: -1;
+    }
+
+    .bee-window {
+      position: absolute;
+      inset: -2px; /* the button's border */
+      overflow: hidden;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    .bee-window .bee {
+      left: calc(-1 * var(--cta-x, 0px));
+    }
+
+    .bee-window .bee-body {
+      color: var(--brown);
+    }
+
+    /* Onto the "t" of Kontakt: rises first, flies above the word and comes down at the end. */
+    .nav[data-landed] .bee {
+      translate: 0 -27px;
+      transition-timing-function: cubic-bezier(0.6, 0, 0.4, 1), cubic-bezier(0.3, 0, 0.3, 1.6), ease;
+    }
+
+    .nav[data-marker]:not([data-landed]) .indicator,
     .nav[data-marker] .bee {
       opacity: 1;
     }
@@ -399,6 +449,49 @@ const base = home ? "" : "/";
 
     .tools {
       margin-left: 1rem;
+    }
+
+    .nav-cta {
+      position: relative;
+      isolation: isolate;
+      background: none;
+    }
+
+    /* The yellow of the button. When Kontakt is active, three petals grow
+       out of its bottom right corner: the mask is the button minus the petals. */
+    .nav-cta::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      z-index: -1;
+      clip-path: inset(0 round 999px); /* border-radius would leave a fine line at the petals */
+      background: var(--honey);
+      mask:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-27 -27 32 32'%3E%3Cpath d='M0 -2A15 15 0 0 1 0 -23A15 15 0 0 1 0 -2Z' transform='rotate(-90)'/%3E%3Cpath d='M0 -2A15 15 0 0 1 0 -23A15 15 0 0 1 0 -2Z' transform='rotate(-45)'/%3E%3Cpath d='M0 -2A15 15 0 0 1 0 -23A15 15 0 0 1 0 -2Z' transform='rotate(0)'/%3E%3Ccircle r='7'/%3E%3C/svg%3E")
+          calc(100% - 5px) calc(100% - 5px) / 0 0 no-repeat,
+        linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      transition:
+        background-color 0.2s,
+        mask-size 0.35s 0.2s ease-out,
+        mask-position 0.35s 0.2s ease-out;
+    }
+
+    .nav-cta:hover {
+      background: none;
+    }
+
+    .nav-cta:hover::before {
+      background-color: var(--honey-light);
+    }
+
+    .nav-cta[aria-current]::before {
+      mask-position:
+        100% 100%,
+        0 0;
+      mask-size:
+        32px 32px,
+        auto;
     }
 
     .nav-cta {
