@@ -77,8 +77,11 @@ const year = new Date().getFullYear();
     <div class="bottom">
       <p>© {year} bienenwerk</p>
       <nav class="legal" aria-label="Rechtliches">
-        <a href="/agb">AGB</a>
-        <a href="/widerruf">Widerruf</a>
+        <a href="/rechtliches#impressum">Impressum</a>
+        <a href="/rechtliches#datenschutz">Datenschutz</a>
+        <a href="/rechtliches#agb">AGB</a>
+        <a href="/rechtliches#widerruf">Widerruf</a>
+        <a href="/rechtliches#gewaehrleistung">Gewährleistung</a>
       </nav>
       <a href="#top">Nach oben</a>
     </div>
@@ -210,7 +213,8 @@ const year = new Date().getFullYear();
 
   .legal {
     display: flex;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
   }
 
   .bottom a {

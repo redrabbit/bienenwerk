@@ -21,7 +21,7 @@ const {
   noindex = false,
 } = Astro.props;
 
-// /agb, not /agb.html (Astro.url has the file name at build time).
+// /rechtliches, not /rechtliches.html (Astro.url has the file name at build time).
 const canonical = new URL(Astro.url.pathname.replace(/\.html$/, ""), Astro.site).href;
 
 const og = await getImage({ src: ogSource, width: 1200, format: "jpg" });

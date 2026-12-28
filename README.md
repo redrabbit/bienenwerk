@@ -17,7 +17,7 @@ npm run build    # output in .cloudflare/output/
 - `src/lib/cart.ts`: cart (localStorage), loaded products and the calculation of delivery and total
 - `src/lib/stripe.ts`: reads and checks products from Stripe, server only
 - `src/components/ShopPanel.astro`: the side panel with products and cart
-- `src/pages/`: `/thanks`, `/agb`, `/widerruf` and the two endpoints in `api/`
+- `src/pages/`: `/thanks`, `/rechtliches` (Impressum, privacy, terms, withdrawal, warranty) and the two endpoints in `api/`
 - `src/styles/global.css`: brand colours, fonts, buttons
 - `src/assets/photos/`: every photo on the page, named after its slot
 - `public/video/`: hero loop (`hero-landscape.mp4` for desktop, `hero-portrait.mp4` for phones)

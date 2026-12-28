@@ -1,0 +1,67 @@
+---
+import Page from "../layouts/Page.astro";
+import { contact } from "../data/site";
+---
+
+<Page title="Rechtliches">
+  <h2 id="impressum">Impressum</h2>
+  <p>
+    Lia Alin Thaler, bienenwerk (Einzelunternehmen, Imkerei)<br />
+    Trins 57, 6152 Trins, Österreich<br />
+    {contact.phone}, <a href={`mailto:${contact.email}`}>{contact.email}</a><br />
+    Mitglied der Wirtschaftskammer Tirol, Gewerbeordnung (<a href="https://www.ris.bka.gv.at">ris.bka.gv.at</a>)<br />
+    Aufsichtsbehörde: Bezirkshauptmannschaft Innsbruck
+  </p>
+
+  <h2 id="datenschutz">Datenschutz</h2>
+  <p>
+    Wir verwenden Ihre Daten nur, um Ihre Bestellung oder Anfrage zu erledigen (Art. 6 Abs. 1 lit. b DSGVO) und die
+    Website sicher zu betreiben (lit. f). Keine Werbung, kein Tracking. Ihr Warenkorb bleibt in Ihrem Browser.
+  </p>
+  <p>
+    Daten erhalten nur unsere Dienstleister: Cloudflare (Website, USA), Stripe (Zahlung und Produktfotos, Irland und
+    USA), Fastmail (E-Mail, Australien) und die Österreichische Post. Für die USA gilt das EU-U.S. Data Privacy
+    Framework, für Australien gelten die EU-Standardvertragsklauseln. Bestellungen bewahren wir sieben Jahre auf, weil
+    das Steuerrecht es verlangt, Anfragen nur bis zur Erledigung.
+  </p>
+  <p>
+    Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Übertragung und Widerspruch. Schreiben Sie
+    uns einfach. Beschwerden nimmt die <a href="https://www.dsb.gv.at">Datenschutzbehörde</a> entgegen.
+  </p>
+
+  <h2 id="agb">AGB</h2>
+  <p>
+    Der Vertrag mit Lia Alin Thaler kommt mit Ihrer Zahlung zustande. Alle Preise sind in Euro und umsatzsteuerfrei
+    aufgrund der Kleinunternehmerregelung. Den Versandpreis sehen Sie im Warenkorb. Wir liefern mit der Post, in
+    Österreich in 2–5 und in andere EU-Länder in 5–10 Werktagen. Ist etwas nicht mehr verfügbar, bekommen Sie Ihr Geld
+    zurück. Es gilt österreichisches Recht, zwingende Verbraucherrechte Ihres Landes bleiben bestehen.
+  </p>
+
+  <h2 id="widerruf">Widerruf</h2>
+  <p>
+    Sie können Ihre Bestellung binnen 14 Tagen ab Erhalt der Ware ohne Angabe von Gründen widerrufen. Eine E-Mail oder
+    ein Brief an uns genügt, rechtzeitig abgeschickt. Zum Beispiel: „Hiermit widerrufe ich meine Bestellung vom [Datum],
+    erhalten am [Datum]: [Produkte], [Name, Anschrift, Datum].“
+  </p>
+  <p>
+    Schicken Sie die Ware binnen 14 Tagen nach dem Widerruf zurück. Die Rücksendung zahlen Sie. Wir erstatten den
+    Kaufpreis und den Standardversand binnen 14 Tagen nach Ihrem Widerruf auf demselben Zahlungsweg, sobald die Ware
+    oder ein Versandnachweis bei uns ist. Für einen Wertverlust haften Sie nur, wenn Sie die Ware mehr als zum Prüfen nötig
+    benutzt haben.
+  </p>
+
+  <h2 id="gewaehrleistung">Gewährleistung</h2>
+  <p>Es gilt die gesetzliche Gewährleistung. Wenn etwas nicht passt, melden Sie sich einfach.</p>
+  <!-- Official EU notice, must be shown unchanged. -->
+  <a href="/gewaehrleistung.svg"><img src="/gewaehrleistung.svg" width="420" height="594" alt="EU-Hinweis: mindestens zwei Jahre gesetzliche Gewährleistung" /></a>
+</Page>
+
+<style>
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  p {
+    max-width: 44rem;
+  }
+</style>

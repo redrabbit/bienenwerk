@@ -1,5 +1,5 @@
 // Shop settings. Products, prices and weights come from Stripe (see README.md).
-// Weights in grams, prices in cents (EUR, VAT included).
+// Weights in grams, prices in cents (EUR, no VAT: Kleinunternehmerregelung).
 
 // The cards in "Unsere Produkte". A product belongs to the card whose name is
 // in its Stripe metadata "category". The slug is the link: /#honig.
