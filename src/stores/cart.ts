@@ -31,9 +31,8 @@ export function addToCart(id: string): boolean {
   return true;
 }
 
-export function removeFromCart(id: string) {
-  const { [id]: _, ...rest } = $cart.get();
-  $cart.set(rest);
+export function removeFromCart(...ids: string[]) {
+  $cart.set(Object.fromEntries(Object.entries($cart.get()).filter(([id]) => !ids.includes(id))));
 }
 
 export const clearCart = () => $cart.set({});

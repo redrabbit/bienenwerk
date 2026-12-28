@@ -1,8 +1,8 @@
 ---
-import { Image } from "astro:assets";
+import ProductPhoto from "../components/ProductPhoto.astro";
 import ShopNotice from "../components/ShopNotice.astro";
-import { countries, maxQuantity, products } from "../data/shop";
-import { productPhotos } from "../data/product-photos";
+import { products } from "../data/products";
+import { countries, maxQuantity } from "../data/shop";
 import Page from "../layouts/Page.astro";
 import { formatPrice } from "../lib/shop";
 
@@ -14,6 +14,8 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
   <ShopNotice />
   <noscript><p>Für den Warenkorb muss JavaScript eingeschaltet sein.</p></noscript>
 
+  <p class="notice" role="status" data-notice></p>
+
   <div data-empty hidden>
     <p class="lead">Ihr Warenkorb ist leer.</p>
     <p class="back"><a href="/#produkte" class="btn btn--dark">Zu den Produkten</a></p>
@@ -23,11 +25,18 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
     <ul class="lines">
       {
         products.map((product) => (
-          <li class="line" data-line={product.id} hidden>
-            <Image src={productPhotos[product.image]} alt="" class="photo" width={96} densities={[1, 2]} />
+          <li
+            class="line"
+            data-line={product.id}
+            data-name={product.name}
+            data-price={product.price}
+            data-weight={product.weight}
+            hidden
+          >
+            <ProductPhoto src={product.image} alt="" widths={[96, 192]} sizes="5rem" />
             <div>
               <h2>{product.name}</h2>
-              <p class="unit">{product.soldOut ? "Leider ausverkauft" : `${formatPrice(product.price)} pro Stück`}</p>
+              <p class="unit">{formatPrice(product.price)} pro Stück</p>
               <div class="controls">
                 <select aria-label={`Menge ${product.name}`} data-quantity>
                   {quantities.map((quantity) => <option value={quantity}>{quantity}</option>)}
@@ -68,12 +77,12 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
 <script>
   import { $cart, $country, removeFromCart, setQuantity } from "../stores/cart";
   import {
-    cartLines,
     deliveryOptions,
     formatPrice,
     isCountry,
     totalPrice,
     totalWeight,
+    type Item,
   } from "../lib/shop";
 
   const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -81,13 +90,37 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
   const empty = $("[data-empty]");
   const filled = $("[data-filled]");
   const country = $<HTMLSelectElement>("[data-country]");
+  const notice = $("[data-notice]");
   const error = $("[data-error]");
   const checkout = $<HTMLButtonElement>("[data-checkout]");
   const rows = [...document.querySelectorAll<HTMLElement>("[data-line]")];
+  const products: Item[] = rows.map(({ dataset }) => ({
+    id: dataset.line!,
+    name: dataset.name!,
+    price: Number(dataset.price),
+    weight: Number(dataset.weight),
+  }));
   let loading = false;
 
+  const cartLines = () =>
+    products.flatMap((product) => {
+      const quantity = $cart.get()[product.id];
+      return quantity ? [{ product, quantity }] : [];
+    });
+
+  /** Takes products that are no longer sold out of the cart and tells the customer. */
+  function removeUnavailable(ids: string[]) {
+    if (ids.length === 0) return;
+    const names = products.filter(({ id }) => ids.includes(id)).map(({ name }) => name);
+    removeFromCart(...ids);
+    notice.textContent =
+      names.length === ids.length
+        ? `Nicht mehr erhältlich und aus dem Warenkorb entfernt: ${names.join(", ")}.`
+        : "Ein oder mehrere Produkte sind nicht mehr erhältlich und wurden aus dem Warenkorb entfernt.";
+  }
+
   function render() {
-    const lines = cartLines($cart.get());
+    const lines = cartLines();
     empty.hidden = lines.length > 0;
     filled.hidden = lines.length === 0;
     country.value = $country.get();
@@ -112,13 +145,11 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
         ? `${options.map(({ option, price }) => `${option} ${formatPrice(price)}`).join(", ")}. Sie wählen im nächsten Schritt.`
         : (cheapest?.option ?? "");
 
-    const soldOut = lines.find(({ product }) => product.soldOut)?.product;
-    error.textContent = soldOut
-      ? `${soldOut.name} ist leider ausverkauft. Bitte entfernen Sie das Produkt.`
-      : cheapest || lines.length === 0
+    error.textContent =
+      cheapest || lines.length === 0
         ? ""
         : "Die Bestellung ist zu schwer für den Versand. Bitte verringern Sie die Menge.";
-    checkout.disabled = loading || Boolean(soldOut) || !cheapest;
+    checkout.disabled = loading || !cheapest;
     checkout.textContent = loading ? "Einen Moment …" : "Zur Kasse";
   }
 
@@ -136,13 +167,16 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
 
   checkout.addEventListener("click", async () => {
     loading = true;
+    notice.textContent = "";
     render();
+    const items = Object.fromEntries(cartLines().map(({ product, quantity }) => [product.id, quantity]));
+    let removed: string[] = [];
     let message = "Die Kasse ist gerade nicht erreichbar. Bitte versuchen Sie es später noch einmal.";
     try {
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: $cart.get(), country: $country.get() }),
+        body: JSON.stringify({ items, country: $country.get() }),
       });
       const result = await response.json();
       if (response.ok) {
@@ -150,12 +184,14 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
         return;
       }
       message = result.error ?? message;
+      removed = result.removed ?? [];
     } catch {
       // Offline or not JSON: keep the general message.
     }
     loading = false;
     render();
-    error.textContent = message;
+    if (removed.length > 0) removeUnavailable(removed);
+    else error.textContent = message;
   });
 
   // Coming back from Stripe with the browser's back button.
@@ -165,6 +201,9 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
     render();
   });
 
+  // Products that left the shop since they were put in the cart.
+  removeUnavailable(Object.keys($cart.get()).filter((id) => !products.some((product) => product.id === id)));
+
   $cart.subscribe(render);
   $country.listen(render);
 </script>
@@ -173,6 +212,13 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
   .cart {
     display: grid;
     gap: 2.5rem;
+  }
+
+  .notice {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    background: var(--sand);
+    font-weight: 700;
   }
 
   .back {
@@ -272,7 +318,8 @@ const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
   }
 
   .hint:empty,
-  .error:empty {
+  .error:empty,
+  .notice:empty {
     display: none;
   }
 

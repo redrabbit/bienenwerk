@@ -1,26 +1,26 @@
 // Cart rules and sums, used by the cart page and by the checkout endpoint.
-import {
-  countries,
-  deliveryRates,
-  maxQuantity,
-  products,
-  type Country,
-  type DeliveryRate,
-  type Product,
-} from "../data/shop";
+import { countries, deliveryRates, maxQuantity, type Country, type DeliveryRate } from "../data/shop";
 
 /** { productId: quantity } */
 export type Cart = Record<string, number>;
 
-export interface CartLine {
-  product: Product;
+/** What the sums need to know about a product. */
+export interface Item {
+  id: string;
+  name: string;
+  /** Cents */
+  price: number;
+  /** Grams, packed */
+  weight: number;
+}
+
+export interface CartLine<T extends Item = Item> {
+  product: T;
   quantity: number;
 }
 
 const euro = new Intl.NumberFormat("de-AT", { style: "currency", currency: "EUR" });
 export const formatPrice = (cents: number) => euro.format(cents / 100);
-
-export const findProduct = (id: string) => products.find((product) => product.id === id);
 
 export const isCountry = (value: unknown): value is Country =>
   typeof value === "string" && Object.hasOwn(countries, value);
@@ -31,22 +31,13 @@ export const isQuantity = (value: unknown): value is number =>
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** Drops whatever isn't a known product with a valid quantity. */
+/** Drops entries without a valid quantity. */
 export const cleanCart = (value: unknown): Cart =>
   isRecord(value)
     ? Object.fromEntries(
-        Object.entries(value).filter(
-          (entry): entry is [string, number] =>
-            findProduct(entry[0]) !== undefined && isQuantity(entry[1]),
-        ),
+        Object.entries(value).filter((entry): entry is [string, number] => isQuantity(entry[1])),
       )
     : {};
-
-export const cartLines = (cart: Cart): CartLine[] =>
-  products.flatMap((product) => {
-    const quantity = cart[product.id];
-    return quantity ? [{ product, quantity }] : [];
-  });
 
 export const totalPrice = (lines: CartLine[]) =>
   lines.reduce((sum, { product, quantity }) => sum + product.price * quantity, 0);

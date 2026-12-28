@@ -13,7 +13,8 @@ npm run build    # output in .cloudflare/output/
 - `src/pages/index.astro`: page order (Hero → Bienenhaus → Bienenluft → Workshops → Pause → Produkte → Footer/Kontakt)
 - `src/components/`: one file per section, text lives directly in there
 - `src/data/site.ts`: phone, e-mail, WhatsApp, Instagram, opening hours, address
-- `src/data/shop.ts`: products, prices, weights, countries, delivery rates
+- `src/data/shop.ts`: countries and delivery rates
+- `src/lib/stripe.ts`: loads and checks the products from Stripe
 - `src/lib/shop.ts`: cart rules and sums, shared by the cart page and the endpoint
 - `src/pages/`: `/cart`, `/thanks`, `/agb`, `/widerruf` and `api/checkout.ts`
 - `src/styles/global.css`: brand colours, fonts, buttons
@@ -22,15 +23,27 @@ npm run build    # output in .cloudflare/output/
 
 ## Shop
 
-Edit `src/data/shop.ts` to change products, prices (in cents) or delivery rates. Set `soldOut: true` to stop selling a product.
+Products live in Stripe: name, description, image, default price (EUR, one-time) and the metadata `weight_g` (packed weight in grams). Every build loads all active products and fails with a list of what is missing. Archiving a product in Stripe takes it off the site. Delivery countries and rates are in `src/data/shop.ts`.
 
-The cart lives in the browser. The endpoint looks everything up again in `shop.ts` and creates a Stripe Checkout page. Orders are handled in the Stripe dashboard.
+The cart lives in the browser. The endpoint loads every product from Stripe again and creates a Stripe Checkout page. Orders are handled in the Stripe dashboard. Guide for editing products (German): [docs/anleitung-lia.md](docs/anleitung-lia.md).
 
-`STRIPE_SECRET_KEY` is a secret in the Cloudflare dashboard. For local tests, put a **test** key in `.dev.vars` (ignored by git):
+### Stripe key
+
+`STRIPE_SECRET_KEY` is needed in three places. Use the same Stripe mode (test or live) in all of them, otherwise the site shows products the checkout can't find.
+
+| Where | Used for |
+| --- | --- |
+| `.dev.vars` in the project folder (ignored by git) | local builds, `npm run dev` and checkout. **Test key only.** |
+| Cloudflare: Settings > Build > Build variables and secrets | loading products during automatic builds |
+| Cloudflare: Settings > Variables and Secrets | the checkout endpoint |
+
+`.dev.vars` contains one line:
 
 ```
 STRIPE_SECRET_KEY=sk_test_...
 ```
+
+A change in Stripe rebuilds the site: a Stripe webhook calls a Cloudflare deploy hook. During `npm run dev`, restart the server to see changed products.
 
 Use Node 22 or 24. Builds fail on Node 23.
 
@@ -46,7 +59,8 @@ Astro resizes and converts them to WebP at build time, so originals can be large
 | `bienenluft.jpg` | Bienenluft background (keep it calm, text sits on top) |
 | `workshop-erlebnis.jpg`, `workshop-familien.jpg`, `workshop-werkstatt.jpg`, `workshop-verkostung.jpg` | Workshops, one per offer (4:5 portrait) |
 | `natur-wirkt.jpg` | Full-width "Natur wirkt." image |
-| `produkt-*.jpg` | Product cards and cart (4:5 crop), chosen by `image` in `shop.ts` |
+
+Product photos are uploaded in Stripe.
 
 ## Hero video
 

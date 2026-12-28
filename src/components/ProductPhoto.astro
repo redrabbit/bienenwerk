@@ -1,0 +1,15 @@
+---
+// A product photo from Stripe, optimised at build time. Without one, an empty tile.
+import { Image } from "astro:assets";
+
+interface Props {
+  src: string | undefined;
+  alt: string;
+  widths: number[];
+  sizes: string;
+}
+
+const { src, alt, widths, sizes } = Astro.props;
+---
+
+{src ? <Image src={src} alt={alt} inferSize class="photo" widths={widths} sizes={sizes} /> : <div class="photo" />}

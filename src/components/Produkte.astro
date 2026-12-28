@@ -1,8 +1,8 @@
 ---
-import { Image } from "astro:assets";
+import ProductPhoto from "./ProductPhoto.astro";
 import ShopNotice from "./ShopNotice.astro";
-import { countries, products } from "../data/shop";
-import { productPhotos } from "../data/product-photos";
+import { products } from "../data/products";
+import { countries } from "../data/shop";
 import { formatPrice } from "../lib/shop";
 ---
 
@@ -15,6 +15,7 @@ import { formatPrice } from "../lib/shop";
         Alles aus eigener Imkerei, in kleinen Mengen und von Hand abgefüllt.
         Erhältlich direkt bei uns oder per Versand nach {Object.values(countries).join(" und ")}.
       </p>
+      {products.length === 0 && <p>Zurzeit ist leider alles ausverkauft.</p>}
       <ShopNotice />
     </div>
   </div>
@@ -23,10 +24,9 @@ import { formatPrice } from "../lib/shop";
     {
       products.map((product) => (
         <li class="card">
-          <Image
-            src={productPhotos[product.image]}
-            alt={product.alt}
-            class="photo"
+          <ProductPhoto
+            src={product.image}
+            alt={product.name}
             widths={[360, 600, 900, 1200]}
             sizes="(min-width: 960px) 22vw, 70vw"
           />
@@ -36,13 +36,14 @@ import { formatPrice } from "../lib/shop";
             {formatPrice(product.price)}
             <small>inkl. MwSt., zzgl. Versand</small>
           </p>
-          {product.soldOut ? (
-            <button class="btn btn--dark" disabled>Ausverkauft</button>
-          ) : (
-            <button class="btn btn--dark" data-add={product.id} aria-label={`${product.name} in den Warenkorb`}>
-              In den Warenkorb
-            </button>
-          )}
+          <button
+            class="btn btn--dark"
+            data-add={product.id}
+            data-name={product.name}
+            aria-label={`${product.name} in den Warenkorb`}
+          >
+            In den Warenkorb
+          </button>
         </li>
       ))
     }
@@ -52,7 +53,6 @@ import { formatPrice } from "../lib/shop";
 
 <script>
   import { addToCart } from "../stores/cart";
-  import { findProduct } from "../lib/shop";
   import { maxQuantity } from "../data/shop";
 
   const status = document.querySelector<HTMLElement>("[data-add-status]")!;
@@ -61,10 +61,9 @@ import { formatPrice } from "../lib/shop";
     const label = button.textContent;
     let timer: number | undefined;
     button.addEventListener("click", () => {
-      const id = button.dataset.add!;
-      const added = addToCart(id);
+      const added = addToCart(button.dataset.add!);
       button.textContent = added ? "Hinzugefügt ✓" : `Maximal ${maxQuantity} Stück`;
-      status.textContent = `${findProduct(id)?.name}: ${button.textContent}`;
+      status.textContent = `${button.dataset.name}: ${button.textContent}`;
       clearTimeout(timer);
       timer = window.setTimeout(() => (button.textContent = label), 1800);
     });
