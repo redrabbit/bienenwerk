@@ -31,3 +31,9 @@ pnpm-debug.log*
 themeforest-*
 .playwright-mcp/
 _incoming/
+
+# Cloudflare build output and local secrets
+.cloudflare/
+.wrangler/
+.dev.vars*
+.env.*

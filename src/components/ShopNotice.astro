@@ -1,0 +1,22 @@
+---
+// Shown while data/shop.ts still holds invented prices.
+import { isPlaceholderData } from "../data/shop";
+---
+
+{
+  isPlaceholderData && (
+    <p class="notice">
+      <strong>Testbetrieb:</strong> Preise, Gewichte und Versandkosten sind Platzhalter.
+    </p>
+  )
+}
+
+<style>
+  .notice {
+    padding: 0.75rem 1rem;
+    border: 2px dashed var(--brown);
+    border-radius: var(--radius);
+    background: var(--honey-light);
+    font-size: 0.95rem;
+  }
+</style>

@@ -12,12 +12,18 @@ import { site } from "../data/site";
 interface Props {
   title?: string;
   description?: string;
+  /** Keep the page out of search engines. */
+  noindex?: boolean;
 }
 
 const {
   title = `${site.name} – Bienenhaus, Bienenluft & Honig`,
   description = site.description,
+  noindex = false,
 } = Astro.props;
+
+// /cart, not /cart.html (Astro.url has the file name at build time).
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, ""), Astro.site ?? site.url).href;
 
 const og = await getImage({ src: ogSource, width: 1200, format: "jpg" });
 const ogUrl = new URL(og.src, Astro.site ?? site.url).href;
@@ -31,7 +37,7 @@ const ogUrl = new URL(og.src, Astro.site ?? site.url).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#2a1b13" />
-    <link rel="canonical" href={site.url} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
@@ -39,7 +45,7 @@ const ogUrl = new URL(og.src, Astro.site ?? site.url).href;
     <meta property="og:locale" content="de_AT" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={site.url} />
+    <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogUrl} />
 
     <script is:inline>

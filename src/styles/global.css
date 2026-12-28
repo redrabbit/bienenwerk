@@ -81,6 +81,11 @@ dd {
   padding: 0;
 }
 
+/* Hidden stays hidden, whatever display a component sets. */
+[hidden] {
+  display: none !important;
+}
+
 :focus-visible {
   outline: 3px solid var(--honey);
   outline-offset: 3px;
@@ -190,6 +195,20 @@ dd {
 
 .btn--dark:hover {
   background: var(--brown);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ---------- Scroll reveal (only when JS is running) ---------- */

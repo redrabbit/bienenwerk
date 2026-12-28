@@ -1,0 +1,290 @@
+---
+import { Image } from "astro:assets";
+import ShopNotice from "../components/ShopNotice.astro";
+import { countries, maxQuantity, products } from "../data/shop";
+import { productPhotos } from "../data/product-photos";
+import Page from "../layouts/Page.astro";
+import { formatPrice } from "../lib/shop";
+
+const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
+---
+
+<!-- Every product has a row here; the script shows the ones in the cart. -->
+<Page title="Warenkorb" noindex>
+  <ShopNotice />
+  <noscript><p>Für den Warenkorb muss JavaScript eingeschaltet sein.</p></noscript>
+
+  <div data-empty hidden>
+    <p class="lead">Ihr Warenkorb ist leer.</p>
+    <p class="back"><a href="/#produkte" class="btn btn--dark">Zu den Produkten</a></p>
+  </div>
+
+  <div class="cart" data-filled hidden>
+    <ul class="lines">
+      {
+        products.map((product) => (
+          <li class="line" data-line={product.id} hidden>
+            <Image src={productPhotos[product.image]} alt="" class="photo" width={96} densities={[1, 2]} />
+            <div>
+              <h2>{product.name}</h2>
+              <p class="unit">{product.soldOut ? "Leider ausverkauft" : `${formatPrice(product.price)} pro Stück`}</p>
+              <div class="controls">
+                <select aria-label={`Menge ${product.name}`} data-quantity>
+                  {quantities.map((quantity) => <option value={quantity}>{quantity}</option>)}
+                </select>
+                <button class="remove" aria-label={`${product.name} entfernen`} data-remove>Entfernen</button>
+              </div>
+            </div>
+            <strong data-line-total />
+          </li>
+        ))
+      }
+    </ul>
+
+    <section class="summary" aria-labelledby="summary-title">
+      <h2 id="summary-title">Übersicht</h2>
+      <label class="country">
+        Lieferland
+        <select data-country>
+          {Object.entries(countries).map(([code, name]) => <option value={code}>{name}</option>)}
+        </select>
+      </label>
+      <dl>
+        <div><dt>Zwischensumme</dt><dd data-subtotal></dd></div>
+        <div><dt>Versand</dt><dd data-delivery></dd></div>
+        <div class="total"><dt>Gesamt</dt><dd data-total></dd></div>
+      </dl>
+      <p class="hint" data-options></p>
+      <p class="hint">
+        Alle Preise inkl. MwSt. Es gelten unsere <a href="/agb">AGB</a>. Informationen zum
+        <a href="/widerruf">Widerrufsrecht</a>.
+      </p>
+      <p class="error" role="alert" data-error></p>
+      <button class="btn btn--honey" data-checkout>Zur Kasse</button>
+    </section>
+  </div>
+</Page>
+
+<script>
+  import { $cart, $country, removeFromCart, setQuantity } from "../stores/cart";
+  import {
+    cartLines,
+    deliveryOptions,
+    formatPrice,
+    isCountry,
+    totalPrice,
+    totalWeight,
+  } from "../lib/shop";
+
+  const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+
+  const empty = $("[data-empty]");
+  const filled = $("[data-filled]");
+  const country = $<HTMLSelectElement>("[data-country]");
+  const error = $("[data-error]");
+  const checkout = $<HTMLButtonElement>("[data-checkout]");
+  const rows = [...document.querySelectorAll<HTMLElement>("[data-line]")];
+  let loading = false;
+
+  function render() {
+    const lines = cartLines($cart.get());
+    empty.hidden = lines.length > 0;
+    filled.hidden = lines.length === 0;
+    country.value = $country.get();
+
+    for (const row of rows) {
+      const line = lines.find(({ product }) => product.id === row.dataset.line);
+      row.hidden = !line;
+      if (!line) continue;
+      row.querySelector<HTMLSelectElement>("[data-quantity]")!.value = String(line.quantity);
+      row.querySelector("[data-line-total]")!.textContent = formatPrice(line.product.price * line.quantity);
+    }
+
+    const subtotal = totalPrice(lines);
+    const options = deliveryOptions($country.get(), totalWeight(lines));
+    const cheapest = options.at(0);
+    const from = options.length > 1 ? "ab " : "";
+    $("[data-subtotal]").textContent = formatPrice(subtotal);
+    $("[data-delivery]").textContent = cheapest ? from + formatPrice(cheapest.price) : "–";
+    $("[data-total]").textContent = cheapest ? from + formatPrice(subtotal + cheapest.price) : "–";
+    $("[data-options]").textContent =
+      options.length > 1
+        ? `${options.map(({ option, price }) => `${option} ${formatPrice(price)}`).join(", ")}. Sie wählen im nächsten Schritt.`
+        : (cheapest?.option ?? "");
+
+    const soldOut = lines.find(({ product }) => product.soldOut)?.product;
+    error.textContent = soldOut
+      ? `${soldOut.name} ist leider ausverkauft. Bitte entfernen Sie das Produkt.`
+      : cheapest || lines.length === 0
+        ? ""
+        : "Die Bestellung ist zu schwer für den Versand. Bitte verringern Sie die Menge.";
+    checkout.disabled = loading || Boolean(soldOut) || !cheapest;
+    checkout.textContent = loading ? "Einen Moment …" : "Zur Kasse";
+  }
+
+  for (const row of rows) {
+    const id = row.dataset.line!;
+    row.querySelector<HTMLSelectElement>("[data-quantity]")!.addEventListener("change", (event) =>
+      setQuantity(id, Number((event.currentTarget as HTMLSelectElement).value)),
+    );
+    row.querySelector("[data-remove]")!.addEventListener("click", () => removeFromCart(id));
+  }
+
+  country.addEventListener("change", () => {
+    if (isCountry(country.value)) $country.set(country.value);
+  });
+
+  checkout.addEventListener("click", async () => {
+    loading = true;
+    render();
+    let message = "Die Kasse ist gerade nicht erreichbar. Bitte versuchen Sie es später noch einmal.";
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: $cart.get(), country: $country.get() }),
+      });
+      const result = await response.json();
+      if (response.ok) {
+        location.href = result.url;
+        return;
+      }
+      message = result.error ?? message;
+    } catch {
+      // Offline or not JSON: keep the general message.
+    }
+    loading = false;
+    render();
+    error.textContent = message;
+  });
+
+  // Coming back from Stripe with the browser's back button.
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    loading = false;
+    render();
+  });
+
+  $cart.subscribe(render);
+  $country.listen(render);
+</script>
+
+<style>
+  .cart {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .back {
+    margin-top: 1.5rem;
+  }
+
+  .lines {
+    list-style: none;
+  }
+
+  .line {
+    display: grid;
+    grid-template-columns: 5rem 1fr auto;
+    gap: 1rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .line :global(.photo) {
+    height: auto;
+    aspect-ratio: 4 / 5;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+  }
+
+  .unit,
+  .hint {
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.75rem;
+  }
+
+  select {
+    min-height: 2.75rem;
+    padding: 0.4rem 2.25rem 0.4rem 0.75rem;
+    border: 1px solid var(--muted);
+    border-radius: 0.6rem;
+    /* own arrow: Safari ignores the height of native selects */
+    appearance: none;
+    background: #fff
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a1b13' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      no-repeat right 0.6rem center / 1.1rem;
+    color: inherit;
+    font: inherit;
+  }
+
+  .remove {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .summary {
+    display: grid;
+    align-self: start;
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border-radius: var(--radius);
+    background: var(--sand);
+  }
+
+  .country {
+    display: grid;
+    gap: 0.4rem;
+    font-weight: 700;
+  }
+
+  dl {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .total {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .hint:empty,
+  .error:empty {
+    display: none;
+  }
+
+  .error {
+    font-weight: 700;
+    color: #9b2c1c;
+  }
+
+  @media (min-width: 900px) {
+    .cart {
+      grid-template-columns: 1fr 24rem;
+      gap: 4rem;
+    }
+  }
+</style>

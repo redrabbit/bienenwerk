@@ -1,36 +1,9 @@
 ---
 import { Image } from "astro:assets";
-import honig from "../assets/photos/produkt-honig.jpg";
-import propolis from "../assets/photos/produkt-propolis.jpg";
-import pollen from "../assets/photos/produkt-pollen.jpg";
-import lippenbalsam from "../assets/photos/produkt-lippenbalsam.jpg";
-
-const products = [
-  {
-    name: "Honig",
-    text: "Naturreiner Blütenhonig aus unserer Umgebung, ohne Zusätze.",
-    image: honig,
-    alt: "Glas mit goldenem Honig und Honiglöffel auf einem Holztisch",
-  },
-  {
-    name: "Propolis",
-    text: "Das Kittharz der Bienen, sorgfältig von Hand gewonnen.",
-    image: propolis,
-    alt: "Pipettenfläschchen mit Propolis-Tinktur neben Propolis-Stücken",
-  },
-  {
-    name: "Pollen",
-    text: "Blütenpollen, gesammelt von unseren Bienen.",
-    image: pollen,
-    alt: "Keramikschale mit bunten Blütenpollen",
-  },
-  {
-    name: "Lippenbalsam",
-    text: "Mit Bienenwachs aus der eigenen Imkerei.",
-    image: lippenbalsam,
-    alt: "Dose Lippenbalsam neben Bienenwachs-Stücken",
-  },
-];
+import ShopNotice from "./ShopNotice.astro";
+import { countries, products } from "../data/shop";
+import { productPhotos } from "../data/product-photos";
+import { formatPrice } from "../lib/shop";
 ---
 
 <section id="produkte" class="section produkte">
@@ -40,8 +13,9 @@ const products = [
       <h2 class="h2">Unsere Produkte</h2>
       <p class="lead">
         Alles aus eigener Imkerei, in kleinen Mengen und von Hand abgefüllt.
-        Erhältlich direkt bei uns – fragen Sie einfach nach.
+        Erhältlich direkt bei uns oder per Versand nach {Object.values(countries).join(" und ")}.
       </p>
+      <ShopNotice />
     </div>
   </div>
 
@@ -50,19 +24,52 @@ const products = [
       products.map((product) => (
         <li class="card">
           <Image
-            src={product.image}
+            src={productPhotos[product.image]}
             alt={product.alt}
             class="photo"
             widths={[360, 600, 900, 1200]}
             sizes="(min-width: 960px) 22vw, 70vw"
           />
           <h3>{product.name}</h3>
-          <p>{product.text}</p>
+          <p>{product.description}</p>
+          <p class="price">
+            {formatPrice(product.price)}
+            <small>inkl. MwSt., zzgl. Versand</small>
+          </p>
+          {product.soldOut ? (
+            <button class="btn btn--dark" disabled>Ausverkauft</button>
+          ) : (
+            <button class="btn btn--dark" data-add={product.id} aria-label={`${product.name} in den Warenkorb`}>
+              In den Warenkorb
+            </button>
+          )}
         </li>
       ))
     }
   </ul>
+  <p class="visually-hidden" role="status" data-add-status></p>
 </section>
+
+<script>
+  import { addToCart } from "../stores/cart";
+  import { findProduct } from "../lib/shop";
+  import { maxQuantity } from "../data/shop";
+
+  const status = document.querySelector<HTMLElement>("[data-add-status]")!;
+
+  document.querySelectorAll<HTMLButtonElement>("[data-add]").forEach((button) => {
+    const label = button.textContent;
+    let timer: number | undefined;
+    button.addEventListener("click", () => {
+      const id = button.dataset.add!;
+      const added = addToCart(id);
+      button.textContent = added ? "Hinzugefügt ✓" : `Maximal ${maxQuantity} Stück`;
+      status.textContent = `${findProduct(id)?.name}: ${button.textContent}`;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => (button.textContent = label), 1800);
+    });
+  });
+</script>
 
 <style>
   .head {
@@ -91,6 +98,8 @@ const products = [
   }
 
   .card {
+    display: flex;
+    flex-direction: column;
     scroll-snap-align: start;
   }
 
@@ -108,6 +117,26 @@ const products = [
   .card p {
     color: var(--muted);
     font-size: 0.98rem;
+  }
+
+  /* Prices and buttons line up at the bottom, however long the text is. */
+  .card .price {
+    margin-block: auto 1rem;
+    padding-top: 0.9rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .price small {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .card .btn {
+    padding-inline: 1rem;
   }
 
   @media (min-width: 640px) {

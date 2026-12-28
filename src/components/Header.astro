@@ -1,18 +1,31 @@
 ---
 import { Image } from "astro:assets";
 import logo from "../assets/brand/logo-weiss.png";
+import CartLink from "./CartLink.astro";
 import Icon from "./Icon.astro";
 import { nav, site } from "../data/site";
+
+interface Props {
+  /** On the home page the nav scrolls; elsewhere it leads back there. */
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
+const base = home ? "" : "/";
 ---
 
-<header class="header" data-header>
+<header class="header" data-header data-solid={!home}>
   <div class="container bar">
-    <a href="#top" class="brand" aria-label="bienenwerk – zum Seitenanfang">
+    <a
+      href={home ? "#top" : "/"}
+      class="brand"
+      aria-label={home ? "bienenwerk – zum Seitenanfang" : "bienenwerk – zur Startseite"}
+    >
       <Image src={logo} alt="" width={112} densities={[1, 2]} loading="eager" />
     </a>
 
     <nav class="nav" aria-label="Hauptnavigation">
-      {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+      {nav.map((item) => <a href={base + item.href}>{item.label}</a>)}
       <a href="#kontakt" class="btn btn--honey nav-cta">Kontakt</a>
 
       <!-- Active-section marker: a line that slides between the links,
@@ -39,9 +52,12 @@ import { nav, site } from "../data/site";
       </span>
     </nav>
 
-    <button class="menu-toggle" popovertarget="menu" aria-label="Menü öffnen">
-      <Icon name="menu" size={28} />
-    </button>
+    <div class="tools">
+      <CartLink />
+      <button class="menu-toggle" popovertarget="menu" aria-label="Menü öffnen">
+        <Icon name="menu" size={28} />
+      </button>
+    </div>
   </div>
 
   <div id="menu" popover class="menu">
@@ -54,7 +70,7 @@ import { nav, site } from "../data/site";
       <Icon name="x" size={28} />
     </button>
     <nav class="menu-nav" aria-label="Menü">
-      {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+      {nav.map((item) => <a href={base + item.href}>{item.label}</a>)}
       <a href="#kontakt">Kontakt</a>
     </nav>
     <div class="menu-contact">
@@ -68,7 +84,8 @@ import { nav, site } from "../data/site";
   const header = document.querySelector<HTMLElement>("[data-header]")!;
   const menu = document.getElementById("menu")!;
 
-  const hero = document.querySelector<HTMLElement>(".hero")!;
+  // Only the home page has a hero; elsewhere the header is always solid.
+  const hero = document.querySelector<HTMLElement>(".hero");
 
   // Scroll spy: the active section is the last one whose top has passed
   // a line at 40% of the viewport. Its links get aria-current.
@@ -123,7 +140,10 @@ import { nav, site } from "../data/site";
     // Transparent at the very top, translucent while scrolling over the
     // hero video, solid once the hero has passed under the header.
     header.toggleAttribute("data-scrolled", window.scrollY > 10);
-    header.toggleAttribute("data-solid", hero.getBoundingClientRect().bottom <= header.offsetHeight);
+    header.toggleAttribute(
+      "data-solid",
+      !hero || hero.getBoundingClientRect().bottom <= header.offsetHeight,
+    );
 
     const line = window.innerHeight * 0.4;
     const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 2;
@@ -170,7 +190,6 @@ import { nav, site } from "../data/site";
   .header[data-scrolled] {
     background: rgb(42 27 19 / 0.5);
     backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
   }
 
   /* Past the hero: solid. */
@@ -193,6 +212,13 @@ import { nav, site } from "../data/site";
 
   .nav {
     display: none;
+    margin-left: auto;
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
   }
 
   .menu-toggle {
@@ -369,6 +395,10 @@ import { nav, site } from "../data/site";
         translate: 0 var(--y3, -1px);
         rotate: var(--r3, -2deg);
       }
+    }
+
+    .tools {
+      margin-left: 1rem;
     }
 
     .nav-cta {

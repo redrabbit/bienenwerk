@@ -1,0 +1,33 @@
+---
+// A plain text page: solid header, title, content, footer.
+import type { ComponentProps } from "astro/types";
+import Layout from "./Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { site } from "../data/site";
+
+interface Props extends Omit<ComponentProps<typeof Layout>, "title"> {
+  title: string;
+}
+
+const { title, ...rest } = Astro.props;
+---
+
+<Layout title={`${title} – ${site.name}`} {...rest}>
+  <Header />
+  <main class="page container">
+    <h1 class="h2">{title}</h1>
+    <slot />
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .page {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+    min-height: 60svh;
+    padding-block: calc(var(--header-h) + clamp(2.5rem, 7vw, 5rem)) var(--section);
+  }
+</style>

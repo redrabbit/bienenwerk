@@ -74,6 +74,10 @@ const year = new Date().getFullYear();
 
     <div class="bottom">
       <p>© {year} {site.name}</p>
+      <nav class="legal" aria-label="Rechtliches">
+        <a href="/agb">AGB</a>
+        <a href="/widerruf">Widerruf</a>
+      </nav>
       <a href="#top">Nach oben</a>
     </div>
   </div>
@@ -193,12 +197,18 @@ const year = new Date().getFullYear();
 
   .bottom {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 1rem;
     padding-block: 1.5rem 2rem;
     border-top: 1px solid rgb(255 255 255 / 0.12);
     font-size: 0.9rem;
     color: rgb(255 255 255 / 0.55);
+  }
+
+  .legal {
+    display: flex;
+    gap: 1.25rem;
   }
 
   .bottom a {

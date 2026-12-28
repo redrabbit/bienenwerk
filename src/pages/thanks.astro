@@ -1,0 +1,20 @@
+---
+import Page from "../layouts/Page.astro";
+import { site } from "../data/site";
+---
+
+<Page title="Danke für Ihre Bestellung!" noindex>
+  <p class="lead">Wir packen Ihr Paket mit Sorgfalt und schicken es bald auf den Weg.</p>
+  <p>
+    Fragen zur Bestellung? Schreiben Sie uns an <a href={`mailto:${site.email}`}>{site.email}</a> oder
+    rufen Sie an: <a href={site.phone.href}>{site.phone.display}</a>.
+  </p>
+  <p><a href="/" class="btn btn--dark">Zur Startseite</a></p>
+</Page>
+
+<script>
+  import { clearCart } from "../stores/cart";
+
+  // Stripe adds session_id after payment. Just opening /thanks keeps the cart.
+  if (new URLSearchParams(location.search).has("session_id")) clearCart();
+</script>
