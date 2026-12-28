@@ -4,6 +4,7 @@ export default defineConfig({
   worker: {
     name: "bienenwerk",
     compatibilityDate: "2026-12-17",
+    domains: ["bienenwerk.at"],
     // Keeps logs in the dashboard, e.g. why a product was skipped.
     observability: { logs: { enabled: true } },
     env: {
