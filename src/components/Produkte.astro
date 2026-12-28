@@ -1,9 +1,34 @@
 ---
-import ProductPhoto from "./ProductPhoto.astro";
-import ShopNotice from "./ShopNotice.astro";
-import { products } from "../data/products";
-import { countries } from "../data/shop";
-import { formatPrice } from "../lib/shop";
+import { Image } from "astro:assets";
+import honig from "../assets/photos/produkt-honig.jpg";
+import propolis from "../assets/photos/produkt-propolis.jpg";
+import pollen from "../assets/photos/produkt-pollen.jpg";
+import lippenbalsam from "../assets/photos/produkt-lippenbalsam.jpg";
+import { categories } from "../data/shop";
+import { contact } from "../data/site";
+
+const cards = {
+  honig: {
+    text: "Naturreiner Blütenhonig aus unserer Umgebung, ohne Zusätze.",
+    image: honig,
+    alt: "Glas mit goldenem Honig und Honiglöffel auf einem Holztisch",
+  },
+  propolis: {
+    text: "Das Kittharz der Bienen, sorgfältig von Hand gewonnen.",
+    image: propolis,
+    alt: "Pipettenfläschchen mit Propolis-Tinktur neben Propolis-Stücken",
+  },
+  pollen: {
+    text: "Blütenpollen, gesammelt von unseren Bienen.",
+    image: pollen,
+    alt: "Keramikschale mit bunten Blütenpollen",
+  },
+  lippenbalsam: {
+    text: "Mit Bienenwachs aus der eigenen Imkerei.",
+    image: lippenbalsam,
+    alt: "Dose Lippenbalsam neben Bienenwachs-Stücken",
+  },
+};
 ---
 
 <section id="produkte" class="section produkte">
@@ -13,61 +38,57 @@ import { formatPrice } from "../lib/shop";
       <h2 class="h2">Unsere Produkte</h2>
       <p class="lead">
         Alles aus eigener Imkerei, in kleinen Mengen und von Hand abgefüllt.
-        Erhältlich direkt bei uns oder per Versand nach {Object.values(countries).join(" und ")}.
+        Bestellen Sie online oder holen Sie Ihre Produkte direkt bei uns am Hof ab.
       </p>
-      {products.length === 0 && <p>Zurzeit ist leider alles ausverkauft.</p>}
-      <ShopNotice />
+      <p role="status" data-load-error hidden>
+        Unsere Produkte lassen sich gerade nicht laden. Bitte versuchen Sie es später noch einmal
+        oder schreiben Sie uns: <a href={`mailto:${contact.email}`}>{contact.email}</a>
+      </p>
+      <noscript>
+        <p>
+          Zum Bestellen muss JavaScript eingeschaltet sein. Oder schreiben Sie uns:
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        </p>
+      </noscript>
     </div>
   </div>
 
   <ul class="cards reveal">
     {
-      products.map((product) => (
+      categories.map(({ slug, name }) => (
         <li class="card">
-          <ProductPhoto
-            src={product.image}
-            alt={product.name}
+          <Image
+            src={cards[slug].image}
+            alt={cards[slug].alt}
+            class="photo"
             widths={[360, 600, 900, 1200]}
             sizes="(min-width: 960px) 22vw, 70vw"
           />
-          <h3>{product.name}</h3>
-          <p>{product.description}</p>
-          <p class="price">
-            {formatPrice(product.price)}
-            <small>inkl. MwSt., zzgl. Versand</small>
-          </p>
-          <button
-            class="btn btn--dark"
-            data-add={product.id}
-            data-name={product.name}
-            aria-label={`${product.name} in den Warenkorb`}
-          >
-            In den Warenkorb
-          </button>
+          <h3><a data-card={slug}>{name}</a></h3>
+          <p>{cards[slug].text}</p>
+          <p class="price" data-price>Preis wird geladen …</p>
         </li>
       ))
     }
   </ul>
-  <p class="visually-hidden" role="status" data-add-status></p>
 </section>
 
 <script>
-  import { addToCart } from "../stores/cart";
-  import { maxQuantity } from "../data/shop";
+  import { $products, formatPrice, loadProducts } from "../lib/cart";
 
-  const status = document.querySelector<HTMLElement>("[data-add-status]")!;
-
-  document.querySelectorAll<HTMLButtonElement>("[data-add]").forEach((button) => {
-    const label = button.textContent;
-    let timer: number | undefined;
-    button.addEventListener("click", () => {
-      const added = addToCart(button.dataset.add!);
-      button.textContent = added ? "Hinzugefügt ✓" : `Maximal ${maxQuantity} Stück`;
-      status.textContent = `${button.dataset.name}: ${button.textContent}`;
-      clearTimeout(timer);
-      timer = window.setTimeout(() => (button.textContent = label), 1800);
+  $products.listen(({ status, products }) => {
+    document.querySelector<HTMLElement>("[data-load-error]")!.hidden = status !== "error";
+    document.querySelectorAll<HTMLAnchorElement>("[data-card]").forEach((card) => {
+      const cheapest = products.find(({ category }) => category === card.dataset.card);
+      card.closest("li")!.querySelector("[data-price]")!.textContent = cheapest
+        ? `ab ${formatPrice(cheapest.price)}`
+        : "";
+      if (cheapest) card.href = `#${cheapest.category}`;
+      else card.removeAttribute("href");
     });
   });
+
+  loadProducts();
 </script>
 
 <style>
@@ -118,24 +139,43 @@ import { formatPrice } from "../lib/shop";
     font-size: 0.98rem;
   }
 
-  /* Prices and buttons line up at the bottom, however long the text is. */
+  .card {
+    position: relative;
+  }
+
+  /* The link covers the whole card. It only has a href if there is something to buy. */
+  .card a {
+    text-decoration: none;
+  }
+
+  .card a[href]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+  }
+
+  .card a:focus-visible {
+    outline: none;
+  }
+
+  .card a:focus-visible::after {
+    outline: 3px solid var(--honey);
+    outline-offset: -3px;
+  }
+
+  .card:has(a[href]:hover) h3 {
+    text-decoration: underline;
+    text-decoration-color: var(--honey);
+    text-underline-offset: 0.2em;
+  }
+
   .card .price {
-    margin-block: auto 1rem;
-    padding-top: 0.9rem;
-    font-size: 1.25rem;
+    min-height: 1.65em;
+    margin-top: 0.6rem;
+    font-size: 1.15rem;
     font-weight: 700;
     color: var(--ink);
-  }
-
-  .price small {
-    display: block;
-    font-size: 0.8rem;
-    font-weight: 400;
-    color: var(--muted);
-  }
-
-  .card .btn {
-    padding-inline: 1rem;
   }
 
   @media (min-width: 640px) {

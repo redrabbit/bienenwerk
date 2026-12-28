@@ -1,65 +1,50 @@
-// Products live in Stripe. The build loads them all, the checkout endpoint
-// reloads the ones in the cart. Server only: never import this in a page script.
+// Reads products from Stripe and checks them. Server only.
+import { STRIPE_SECRET_KEY } from "astro:env/server";
 import Stripe from "stripe";
-import type { Item } from "./shop";
+import { categories } from "../data/shop";
 
-export interface Product extends Item {
-  priceId: string;
-  description: string;
-  image?: string;
+export const stripe = new Stripe(STRIPE_SECRET_KEY);
+
+/** All active products, cheapest first. Skips the ones with missing or invalid data and logs why. */
+export async function loadProducts() {
+  const { data } = await stripe.products.list({ active: true, limit: 100, expand: ["data.default_price"] });
+  return data
+    .map(readProduct)
+    .filter((product) => product !== null)
+    .sort((a, b) => a.price - b.price);
 }
 
-export const createStripe = (key: string) => new Stripe(key);
+/** One size of a product, as the page and the checkout use it. */
+export type Product = NonNullable<ReturnType<typeof readProduct>>;
 
-/** Turns a Stripe product (with default_price expanded) into ours, or lists what is wrong. */
-export function readProduct(product: Stripe.Product): Product | { problems: string[] } {
-  const problems: string[] = [];
+function readProduct(item: Stripe.Product) {
+  const metadata = (key: string) => item.metadata[key]?.trim();
+  const category = categories.find(({ name }) => name === metadata("category"));
+  const product = metadata("product");
+  const weight = Number(metadata("shipping_weight"));
+  const price = item.default_price as Stripe.Price | null;
 
-  const price = typeof product.default_price === "object" ? product.default_price : null;
-  const amount = price?.unit_amount;
-  if (!price || !price.active) problems.push("has no active default price");
-  else if (price.currency !== "eur") problems.push("default price is not in EUR");
-  else if (price.type !== "one_time") problems.push("default price is recurring, not one-time");
-  else if (!amount) problems.push("default price has no fixed amount");
-
-  const weight = product.metadata.weight_g?.trim();
-  if (!weight) problems.push("metadata weight_g is missing");
-  else if (!/^[1-9]\d*$/.test(weight)) {
-    problems.push(`metadata weight_g must be whole grams, e.g. 750 (it is "${weight}")`);
-  }
-
-  if (problems.length > 0 || !price || !amount) return { problems };
-  return {
-    id: product.id,
-    name: product.name,
-    price: amount,
-    priceId: price.id,
-    weight: Number(weight),
-    description: product.description ?? "",
-    image: product.images[0],
+  const skip = (reason: string) => {
+    console.warn(`Skipped Stripe product "${item.name}" (${item.id}): ${reason}`);
+    return null;
   };
-}
-
-/** All active products, oldest first. Throws if one of them can't be sold. */
-export async function loadProducts(key: string): Promise<Product[]> {
-  const found = await createStripe(key)
-    .products.list({ active: true, limit: 100, expand: ["data.default_price"] })
-    .autoPagingToArray({ limit: 1000 });
-
-  const products: Product[] = [];
-  const errors: string[] = [];
-  for (const item of found.sort((a, b) => a.created - b.created)) {
-    const product = readProduct(item);
-    if ("problems" in product) {
-      errors.push(`- "${item.name}" (${item.id}): ${product.problems.join("; ")}`);
-    } else {
-      products.push(product);
-    }
+  if (!category) return skip("category matches no card");
+  if (!product) return skip("product is missing");
+  if (!Number.isInteger(weight) || weight <= 0) return skip("shipping_weight is not in whole grams");
+  if (!price?.unit_amount || price.currency !== "eur" || price.type !== "one_time") {
+    return skip("no one-time default price in EUR");
   }
-  if (errors.length > 0) {
-    throw new Error(
-      `Some Stripe products are incomplete. Fix or archive them in Stripe:\n${errors.join("\n")}`,
-    );
-  }
-  return products;
+
+  return {
+    id: item.id,
+    priceId: price.id,
+    category: category.slug,
+    product, // sizes with the same one share an entry in the panel
+    variant: metadata("variant"),
+    name: item.name, // with the size, e.g. "Blütenhonig 500 g"
+    description: item.description ?? "",
+    image: item.images[0],
+    price: price.unit_amount,
+    weight, // including the jar, without the box
+  };
 }

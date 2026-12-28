@@ -7,7 +7,6 @@ import "../styles/global.css";
 
 import { getImage } from "astro:assets";
 import ogSource from "../assets/video/hero-poster.jpg";
-import { site } from "../data/site";
 
 interface Props {
   title?: string;
@@ -17,16 +16,16 @@ interface Props {
 }
 
 const {
-  title = `${site.name} – Bienenhaus, Bienenluft & Honig`,
-  description = site.description,
+  title = "bienenwerk – Bienenhaus, Bienenluft & Honig",
+  description = "bienenwerk – ein Bienenhaus mitten in der Natur, direkt am Bach. Bienenluft, Workshops für Groß und Klein und Produkte aus eigener Imkerei.",
   noindex = false,
 } = Astro.props;
 
-// /cart, not /cart.html (Astro.url has the file name at build time).
-const canonical = new URL(Astro.url.pathname.replace(/\.html$/, ""), Astro.site ?? site.url).href;
+// /agb, not /agb.html (Astro.url has the file name at build time).
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, ""), Astro.site).href;
 
 const og = await getImage({ src: ogSource, width: 1200, format: "jpg" });
-const ogUrl = new URL(og.src, Astro.site ?? site.url).href;
+const ogUrl = new URL(og.src, Astro.site).href;
 ---
 
 <!doctype html>

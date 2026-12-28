@@ -4,6 +4,8 @@ export default defineConfig({
   worker: {
     name: "bienenwerk",
     compatibilityDate: "2026-12-17",
+    // Keeps logs in the dashboard, e.g. why a product was skipped.
+    observability: { logs: { enabled: true } },
     env: {
       // Only declared here. The value lives in the Cloudflare dashboard
       // (and in .dev.vars for local development).

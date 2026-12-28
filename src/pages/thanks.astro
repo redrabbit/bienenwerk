@@ -1,20 +1,24 @@
 ---
 import Page from "../layouts/Page.astro";
-import { site } from "../data/site";
+import { contact } from "../data/site";
 ---
 
 <Page title="Danke für Ihre Bestellung!" noindex>
-  <p class="lead">Wir packen Ihr Paket mit Sorgfalt und schicken es bald auf den Weg.</p>
+  <p class="lead">Wir packen Ihre Bestellung mit Sorgfalt.</p>
   <p>
-    Fragen zur Bestellung? Schreiben Sie uns an <a href={`mailto:${site.email}`}>{site.email}</a> oder
-    rufen Sie an: <a href={site.phone.href}>{site.phone.display}</a>.
+    Pakete schicken wir bald auf den Weg. Wenn Sie am Hof abholen, melden Sie sich bitte kurz, damit wir
+    einen Termin vereinbaren.
+  </p>
+  <p>
+    Fragen zur Bestellung? Schreiben Sie uns an <a href={`mailto:${contact.email}`}>{contact.email}</a> oder
+    rufen Sie an: <a href={`tel:${contact.phone.replaceAll(" ", "")}`}>{contact.phone}</a>.
   </p>
   <p><a href="/" class="btn btn--dark">Zur Startseite</a></p>
 </Page>
 
 <script>
-  import { clearCart } from "../stores/cart";
+  import { $cart } from "../lib/cart";
 
   // Stripe adds session_id after payment. Just opening /thanks keeps the cart.
-  if (new URLSearchParams(location.search).has("session_id")) clearCart();
+  if (new URLSearchParams(location.search).has("session_id")) $cart.set({});
 </script>

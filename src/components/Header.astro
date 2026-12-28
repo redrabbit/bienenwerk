@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import logo from "../assets/brand/logo-weiss.png";
 import CartLink from "./CartLink.astro";
 import Icon from "./Icon.astro";
-import { nav, site } from "../data/site";
+import { nav, contact } from "../data/site";
 
 interface Props {
   /** On the home page the nav scrolls; elsewhere it leads back there. */
@@ -74,8 +74,8 @@ const base = home ? "" : "/";
       <a href="#kontakt">Kontakt</a>
     </nav>
     <div class="menu-contact">
-      <a href={site.phone.href}><Icon name="phone" size={20} />{site.phone.display}</a>
-      <a href={`mailto:${site.email}`}><Icon name="mail" size={20} />{site.email}</a>
+      <a href={`tel:${contact.phone.replaceAll(" ", "")}`}><Icon name="phone" size={20} />{contact.phone}</a>
+      <a href={`mailto:${contact.email}`}><Icon name="mail" size={20} />{contact.email}</a>
     </div>
   </div>
 </header>

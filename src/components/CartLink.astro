@@ -2,13 +2,13 @@
 import Icon from "./Icon.astro";
 ---
 
-<a href="/cart" class="cart-link" aria-label="Warenkorb" data-cart-link>
+<a href="/#warenkorb" class="cart-link" aria-label="Warenkorb" data-cart-link>
   <Icon name="cart" size={26} />
   <span class="count" aria-hidden="true" data-cart-count hidden></span>
 </a>
 
 <script>
-  import { $cart } from "../stores/cart";
+  import { $cart } from "../lib/cart";
 
   const link = document.querySelector<HTMLElement>("[data-cart-link]")!;
   const badge = link.querySelector<HTMLElement>("[data-cart-count]")!;

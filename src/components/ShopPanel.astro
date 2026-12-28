@@ -1,0 +1,546 @@
+---
+// The shop's side panel. The address decides what it shows:
+// /#honig, /#propolis, … the products of that card, /#warenkorb the cart.
+import Icon from "./Icon.astro";
+import { countries, maxQuantity } from "../data/shop";
+import { contact } from "../data/site";
+
+const quantities = Array.from({ length: maxQuantity }, (_, i) => i + 1);
+---
+
+<dialog class="panel" aria-labelledby="panel-title" data-panel>
+  <header>
+    <a class="icon" aria-label="Zurück" data-back><Icon name="arrow-left" size={26} /></a>
+    <h2 id="panel-title" tabindex="-1" autofocus data-title></h2>
+    <button class="icon" aria-label="Schließen" data-close><Icon name="x" size={26} /></button>
+  </header>
+
+  <!-- The script shows one of these views at a time. -->
+  <p data-view="loading" role="status">Produkte werden geladen …</p>
+
+  <p data-view="error" role="status">
+    Unsere Produkte lassen sich gerade nicht laden. Bitte versuchen Sie es später noch einmal
+    oder schreiben Sie uns: <a href={`mailto:${contact.email}`}>{contact.email}</a>
+  </p>
+
+  <p data-view="sold-out">Hier ist zurzeit leider nichts erhältlich.</p>
+
+  <ul data-view="products"></ul>
+
+  <div data-view="empty-cart" class="cart">
+    <p class="notice" role="status" data-notice></p>
+    <p class="lead">Ihr Warenkorb ist leer.</p>
+    <button class="btn btn--dark" data-close>Weiter einkaufen</button>
+  </div>
+
+  <div data-view="cart" class="cart">
+    <p class="notice" role="status" data-notice></p>
+    <ul data-lines></ul>
+    <fieldset data-destination>
+      <legend>Lieferung</legend>
+      {
+        Object.entries(countries).map(([code, { name }]) => (
+          <label><input type="radio" name="destination" value={code} />{name}</label>
+        ))
+      }
+      <label><input type="radio" name="destination" value="pickup" />Abholung am Hof</label>
+    </fieldset>
+    <dl>
+      <div><dt>Zwischensumme</dt><dd data-subtotal></dd></div>
+      <div><dt>Versand</dt><dd data-shipping></dd></div>
+      <div class="total"><dt>Gesamt</dt><dd data-total></dd></div>
+    </dl>
+    <p class="error" role="alert" data-too-heavy>
+      Die Bestellung ist zu schwer für ein Paket. Bitte verringern Sie die Menge oder wählen Sie die Abholung am Hof.
+    </p>
+    <button class="btn btn--honey" data-checkout>Zur Kassa</button>
+    <button class="btn btn--plain" data-close>Weiter einkaufen</button>
+    <p class="hint">
+      Alle Preise inkl. MwSt. Es gelten unsere <a href="/agb">AGB</a>. Informationen zum
+      <a href="/widerruf">Widerrufsrecht</a>.
+    </p>
+  </div>
+
+  <template data-product-template>
+    <li class="product">
+      <div class="photo"><img alt="" loading="lazy" data-image /></div>
+      <h3 data-name></h3>
+      <div class="variants" role="group" aria-label="Größe wählen" data-variants></div>
+      <p class="price" aria-live="polite">
+        <span data-price></span>
+        <small>inkl. MwSt., zzgl. Versand</small>
+      </p>
+      <p class="description" data-description></p>
+      <button class="btn btn--dark" data-add>In den Warenkorb</button>
+    </li>
+  </template>
+
+  <template data-line-template>
+    <li class="line">
+      <div class="photo"><img alt="" data-image /></div>
+      <div>
+        <h3 data-name></h3>
+        <p class="hint" data-price></p>
+        <select data-quantity>
+          {quantities.map((quantity) => <option value={quantity}>{quantity}</option>)}
+        </select>
+        <button class="remove" data-remove>Entfernen</button>
+      </div>
+      <strong data-line-total></strong>
+    </li>
+  </template>
+</dialog>
+
+<script>
+  import { categories } from "../data/shop";
+  import { contact } from "../data/site";
+  import {
+    $cart,
+    $destination,
+    $notice,
+    $products,
+    addToCart,
+    calculateTotals,
+    formatPrice,
+    removeFromCart,
+    setProducts,
+    setQuantity,
+    type Destination,
+  } from "../lib/cart";
+  import type { Product } from "../lib/stripe";
+
+  const find = <T extends HTMLElement>(root: ParentNode, name: string) => root.querySelector<T>(`[data-${name}]`)!;
+  const clone = (template: string) =>
+    find<HTMLTemplateElement>(panel, template).content.firstElementChild!.cloneNode(true) as HTMLElement;
+
+  const panel = find<HTMLDialogElement>(document, "panel");
+  const title = find(panel, "title");
+  const back = find<HTMLAnchorElement>(panel, "back");
+  const checkout = find<HTMLButtonElement>(panel, "checkout");
+  const views = panel.querySelectorAll<HTMLElement>("[data-view]");
+
+  function render() {
+    const slug = location.hash.slice(1);
+    const category = categories.find((category) => category.slug === slug);
+    if (!category && slug !== "warenkorb") return panel.close();
+
+    const { status, products } = $products.get();
+    const inCategory = products.filter((product) => product.category === slug);
+    const lines = products
+      .filter(({ id }) => $cart.get()[id])
+      .map((product) => ({ ...product, quantity: $cart.get()[product.id] }));
+
+    let view: string = status;
+    if (!category && Object.keys($cart.get()).length === 0) view = "empty-cart";
+    else if (status === "ready") view = !category ? "cart" : inCategory.length > 0 ? "products" : "sold-out";
+    views.forEach((element) => (element.hidden = element.dataset.view !== view));
+
+    title.textContent = category ? category.name : "Warenkorb";
+    // The arrow in the cart leads back to the last category.
+    if (category) back.href = `#${slug}`;
+    back.hidden = !!category || !back.hash;
+    panel.querySelectorAll("[data-notice]").forEach((notice) => (notice.textContent = $notice.get()));
+
+    if (view === "products") {
+      const sizes = Object.values(Object.groupBy(inCategory, ({ product }) => product));
+      panel.querySelector("[data-view=products]")!.replaceChildren(...sizes.map((group) => productItem(group!)));
+    }
+    if (view === "cart") renderCart(lines);
+    if (!panel.open) panel.showModal();
+  }
+
+  /** One product with a button for each size. */
+  function productItem(sizes: Product[]) {
+    const item = clone("product-template");
+    const variants = find(item, "variants");
+    let selected = sizes[0];
+
+    const select = (size: Product) => {
+      selected = size;
+      setImage(item, size);
+      find(item, "price").textContent = formatPrice(size.price);
+      find(item, "description").textContent = size.description;
+      [...variants.children].forEach((button, i) => (button.ariaPressed = String(sizes[i] === size)));
+    };
+
+    find(item, "name").textContent = selected.product;
+    if (sizes.length === 1) variants.textContent = selected.variant ?? "";
+    else {
+      for (const size of sizes) {
+        const button = document.createElement("button");
+        button.textContent = size.variant || size.name;
+        button.onclick = () => select(size);
+        variants.append(button);
+      }
+    }
+    find(item, "add").onclick = () => {
+      addToCart(selected.id);
+      location.hash = "warenkorb";
+    };
+    select(selected);
+    return item;
+  }
+
+  function renderCart(lines: (Product & { quantity: number })[]) {
+    find(panel, "lines").replaceChildren(
+      ...lines.map((line) => {
+        const item = clone("line-template");
+        const quantity = find<HTMLSelectElement>(item, "quantity");
+        const remove = find(item, "remove");
+        setImage(item, line);
+        find(item, "name").textContent = line.name;
+        find(item, "price").textContent = `${formatPrice(line.price)} pro Stück`;
+        find(item, "line-total").textContent = formatPrice(line.price * line.quantity);
+        quantity.id = line.id;
+        quantity.ariaLabel = `Menge ${line.name}`;
+        quantity.value = String(line.quantity);
+        quantity.onchange = () => {
+          setQuantity(line.id, Number(quantity.value));
+          document.getElementById(line.id)!.focus(); // The list was built anew.
+        };
+        remove.ariaLabel = `${line.name} entfernen`;
+        remove.onclick = () => {
+          removeFromCart(line.id);
+          title.focus();
+        };
+        return item;
+      }),
+    );
+
+    const destination = $destination.get();
+    const { subtotal, shipping, total } = calculateTotals(destination, lines);
+    panel.querySelector<HTMLInputElement>(`[value=${destination}]`)!.checked = true;
+    find(panel, "subtotal").textContent = formatPrice(subtotal);
+    find(panel, "shipping").textContent = shipping === null ? "–" : shipping ? formatPrice(shipping) : "kostenlos";
+    find(panel, "total").textContent = total === null ? "–" : formatPrice(total);
+    find(panel, "too-heavy").hidden = total !== null;
+    checkout.disabled = total === null;
+    checkout.onclick = () => startCheckout(total);
+  }
+
+  async function startCheckout(total: number | null) {
+    setLoading(true);
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: $cart.get(), destination: $destination.get(), total }),
+      });
+      const { url, error, products } = await response.json();
+      if (url) {
+        location.href = url;
+        return;
+      }
+      if (products) setProducts(products);
+      $notice.set(error);
+    } catch {
+      $notice.set(
+        `Die Kassa ist gerade nicht erreichbar. Bitte versuchen Sie es später noch einmal oder schreiben Sie uns: ${contact.email}`,
+      );
+    }
+    setLoading(false);
+    title.focus();
+  }
+
+  function setLoading(loading: boolean) {
+    panel.inert = loading;
+    checkout.textContent = loading ? "Einen Moment …" : "Zur Kassa";
+  }
+
+  function setImage(item: HTMLElement, { image }: Product) {
+    const element = find<HTMLImageElement>(item, "image");
+    element.hidden = !image;
+    element.src = image ?? "";
+  }
+
+  find(panel, "destination").onchange = (event) =>
+    $destination.set((event.target as HTMLInputElement).value as Destination);
+  panel.querySelectorAll<HTMLElement>("[data-close]").forEach((button) => (button.onclick = () => panel.close()));
+
+  // Also after Escape.
+  panel.onclose = () => {
+    if (location.hash === "#warenkorb") $notice.set("");
+    history.replaceState(null, "", location.pathname);
+  };
+
+  window.addEventListener("hashchange", () => {
+    render();
+    panel.scrollTop = 0;
+    title.focus();
+  });
+  // Back from Stripe with the browser's back button.
+  window.addEventListener("pageshow", () => setLoading(false));
+  for (const store of [$products, $cart, $destination, $notice]) store.listen(render);
+  render();
+</script>
+
+<style>
+  .panel {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 60;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0 1.25rem 2rem;
+    border: 0;
+    overscroll-behavior: contain;
+    background: var(--cream);
+    color: var(--ink);
+    transform: translateX(100%);
+    transition:
+      transform 0.35s ease-out,
+      display 0.35s allow-discrete,
+      overlay 0.35s allow-discrete;
+  }
+
+  .panel[open] {
+    transform: none;
+  }
+
+  @starting-style {
+    .panel[open] {
+      transform: translateX(100%);
+    }
+  }
+
+  .panel::backdrop {
+    background: rgb(42 27 19 / 0.55);
+  }
+
+  :global(html:has(.panel[open])) {
+    overflow: hidden;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--header-h);
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--cream);
+  }
+
+  h2 {
+    flex: 1;
+    font-size: 1.7rem;
+    outline: none;
+  }
+
+  h3 {
+    font-size: 1.4rem;
+  }
+
+  ul {
+    list-style: none;
+  }
+
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .photo {
+    height: auto;
+    overflow: hidden;
+  }
+
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hint {
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  .notice:empty,
+  .variants:empty,
+  .description:empty {
+    display: none;
+  }
+
+  /* ---------- Products ---------- */
+
+  .product {
+    display: grid;
+    gap: 0.9rem;
+    padding-bottom: 2.25rem;
+  }
+
+  .product .photo {
+    aspect-ratio: 5 / 4;
+  }
+
+  .variants {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    color: var(--muted);
+  }
+
+  /* Made by the script, so they have no scope of their own. */
+  .variants :global(button) {
+    min-height: 2.75rem;
+    padding: 0.4rem 1.1rem;
+    border: 1px solid var(--muted);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .variants :global(button[aria-pressed="true"]) {
+    background: var(--espresso);
+    color: #fff;
+  }
+
+  .price {
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .price small {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .description {
+    white-space: pre-line;
+  }
+
+  /* ---------- Cart ---------- */
+
+  .cart {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .notice,
+  dl {
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius);
+    background: var(--sand);
+  }
+
+  .notice,
+  .error,
+  legend {
+    font-weight: 700;
+  }
+
+  .error {
+    color: #9b2c1c;
+  }
+
+  .line {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr auto;
+    gap: 1rem;
+    padding-bottom: 1.1rem;
+    margin-bottom: 1.1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .line .photo {
+    aspect-ratio: 4 / 5;
+  }
+
+  .line h3 {
+    font-size: 1.2rem;
+  }
+
+  select {
+    min-height: 2.75rem;
+    margin: 0.6rem 0.75rem 0 0;
+    padding: 0.4rem 2.25rem 0.4rem 0.75rem;
+    border: 1px solid var(--muted);
+    border-radius: 0.6rem;
+    /* own arrow: Safari ignores the height of native selects */
+    appearance: none;
+    background: #fff
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a1b13' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      no-repeat right 0.6rem center / 1.1rem;
+    color: inherit;
+    font: inherit;
+  }
+
+  .remove {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+
+  input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--brown);
+  }
+
+  dl div {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .total {
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .btn--plain {
+    border-color: var(--line);
+    background: none;
+    color: inherit;
+  }
+
+  @media (min-width: 640px) {
+    .panel {
+      width: 30rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel {
+      transition: none;
+    }
+  }
+</style>

@@ -2,13 +2,15 @@
 import { Image } from "astro:assets";
 import logo from "../assets/brand/logo-gelb-claim.png";
 import Icon from "./Icon.astro";
-import { site } from "../data/site";
+import { contact } from "../data/site";
+
+const phone = contact.phone.replaceAll(" ", ""); // links need it without spaces
 
 const channels = [
-  { icon: "phone", label: "Anrufen", value: site.phone.display, href: site.phone.href },
-  { icon: "chat", label: "WhatsApp", value: "Nachricht schreiben", href: site.whatsapp },
-  { icon: "mail", label: "E-Mail", value: site.email, href: `mailto:${site.email}` },
-  { icon: "instagram", label: "Instagram", value: site.instagram.handle, href: site.instagram.href },
+  { icon: "phone", label: "Anrufen", value: contact.phone, href: `tel:${phone}` },
+  { icon: "chat", label: "WhatsApp", value: "Nachricht schreiben", href: `https://wa.me/${phone.replace("+", "")}` },
+  { icon: "mail", label: "E-Mail", value: contact.email, href: `mailto:${contact.email}` },
+  { icon: "instagram", label: "Instagram", value: `@${contact.instagram}`, href: `https://www.instagram.com/${contact.instagram}/` },
 ] as const;
 
 const year = new Date().getFullYear();
@@ -56,24 +58,24 @@ const year = new Date().getFullYear();
       <div>
         <h3><Icon name="calendar" size={18} />Termine</h3>
         <p class="note">Besuche nur nach Vereinbarung. Rufen Sie einfach an:</p>
-        <a class="route" href={site.phone.href}>
-          {site.phone.display} <Icon name="arrow-right" size={16} />
+        <a class="route" href={`tel:${phone}`}>
+          {contact.phone} <Icon name="arrow-right" size={16} />
         </a>
       </div>
 
       <div>
         <h3><Icon name="pin" size={18} />Adresse</h3>
         <address>
-          {site.address.map((line) => <span>{line}</span>)}
+          {contact.address.map((line) => <span>{line}</span>)}
         </address>
-        <a class="route" href={site.maps} target="_blank" rel="noopener">
+        <a class="route" href={contact.maps} target="_blank" rel="noopener">
           Route planen <Icon name="arrow-right" size={16} />
         </a>
       </div>
     </div>
 
     <div class="bottom">
-      <p>© {year} {site.name}</p>
+      <p>© {year} bienenwerk</p>
       <nav class="legal" aria-label="Rechtliches">
         <a href="/agb">AGB</a>
         <a href="/widerruf">Widerruf</a>
