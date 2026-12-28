@@ -17,7 +17,7 @@ export const zones = {
   AT: { name: "Österreich", prices: [590, 890, 1790, 2590], countries: ["AT"] },
   DE: { name: "Deutschland", prices: [1390, 2090, 3990, 5990], countries: ["DE"] },
   EU: {
-    name: "Andere EU-Länder",
+    name: "EU-Ausland",
     prices: [1790, 2490, 4790, 7190],
     countries: [
       "BE", "BG", "CY", "CZ", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE",
