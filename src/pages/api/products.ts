@@ -7,6 +7,9 @@ import { loadProducts } from "../../lib/stripe";
 export const prerender = false;
 
 export const GET: APIRoute = async ({ request }) => {
+  // `npm run dev` always shows the current products.
+  if (import.meta.env.DEV) return Response.json(await loadProducts());
+
   const { default: cache } = caches as unknown as { default: Cache };
   const cached = await cache.match(request.url);
   if (cached) return cached;
